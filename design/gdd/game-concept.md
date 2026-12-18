@@ -1,0 +1,283 @@
+# Game Concept: Kistenwerk
+
+*Created: 2026-12-18*
+*Status: Draft*
+
+---
+
+## Elevator Pitch
+
+> Kistenwerk ist ein gemütliches Fabrik-Aufbauspiel, in dem du Produktionsketten in kleine Kisten baust. Jede fertige Kiste wird an deiner Werkbank zu einer neuen Maschine, mit der du immer größere Dinge herstellst, während die ganze Fabrik auf einen Bildschirm passt.
+
+---
+
+## Core Identity
+
+| Aspect | Detail |
+| ---- | ---- |
+| **Genre** | Fabrik-Aufbauspiel / Automatisierung, gemütlich (Cozy), mit Optimierungs-Rätsel-Anteil |
+| **Platform** | PC (Steam / Epic) |
+| **Target Audience** | Fabrikspiel-Fans, denen große Karten zu viel sind, und gemütliche Aufbau- und Puzzle-Spielende (siehe Target Player Profile) |
+| **Player Count** | Einzelspieler |
+| **Session Length** | 30–90 Minuten |
+| **Monetization** | noch offen (Ziel: Hobby) |
+| **Estimated Scope** | Large (18–30 Monate, solo) |
+| **Comparable Titles** | Factorio, Satisfactory, Alchemy Factory, Sandustry; Opus Magnum (Optimierungs-Rätsel). Verkaufszahlen: nicht recherchiert |
+
+---
+
+## Core Fantasy
+
+Meine Fabrik wird immer mächtiger und bleibt trotzdem winzig. Was ich einmal gelöst habe, gehört mir für immer als Baustein, und aus diesen Bausteinen entsteht Stück für Stück etwas Großes, ohne dass ich je lange laufen oder etwas doppelt bauen muss.
+
+---
+
+## Unique Hook
+
+Wie Factorio, **und außerdem** packst du jede fertige Produktionskette in eine Kiste, die zu einer neuen Maschine wird. Die ganze Fabrik passt auf einen Bildschirm, und einfache Ketten baust du nie zweimal.
+
+Struktur (in Niklas' Worten): Eine Werkbank dient als Hub, an der man Kisten erstellt. In die Kiste baut man die Produktion hinein. Ist man mit der Kiste „fertig“, geht man zurück zur Werkbank, und dort ist nur noch eine kleine Kiste.
+
+---
+
+## Player Experience Analysis (MDA Framework)
+
+### Target Aesthetics (What the player FEELS)
+
+| Aesthetic | Priority | How We Deliver It |
+| ---- | ---- | ---- |
+| **Sensation** (sensory pleasure) | 4 | Bastel-Look „Pappe & Stempel“, sanftes Klicken, Kisten-„Plopp“, laufende Bänder |
+| **Fantasy** (make-believe, role-playing) | 6 | Tüftler an der eigenen Werkbank |
+| **Narrative** (drama, story arc) | N/A | Kein Story-Fokus; Aufträge geben leichten Kontext |
+| **Challenge** (obstacle course, mastery) | 1 | Kisten effizienter machen: mehr Durchsatz auf weniger Feldern |
+| **Fellowship** (social connection) | 7 | Später evtl. Baupläne als Datei teilen |
+| **Discovery** (exploration, secrets) | 5 | Neue Rezepte und Rohstoffe, gesperrte nächste Rezepte sichtbar |
+| **Expression** (self-expression, creativity) | 2 | Eigene Lösungen und Kisten-Bibliothek |
+| **Submission** (relaxation, comfort zone) | 3 | Kein Druck, keine Strafen, Fehler stauen sich nur sichtbar |
+
+### Key Dynamics (Emergent player behaviors)
+- Spielende bauen eine fertige Kiste neu um, nur um „3/min“ auf weniger Feldern zu schaffen.
+- Spielende bauen sich eine eigene Bibliothek wiederverwendbarer Kisten auf und kombinieren sie.
+- Spielende lesen Staus als Hinweis und finden den Engpass selbst.
+- Spielende planen voraus, welche Kiste sie als Baustein für das nächste Rezept brauchen.
+
+### Core Mechanics (Systems we build)
+1. Rasterbau in der Kiste: Maschinen und Förderbänder auf festem kleinem Raster (z. B. 8×8).
+2. Kiste als Baustein: Eine fertige Kiste wird an der Werkbank ein Block mit Ein- und Ausgängen.
+3. Vorlagen und Exemplare: Jede Kiste ist eine Vorlage; Verbesserungen gelten für alle Exemplare.
+4. Produktionssimulation mit sichtbarem Stau und Treibstoff als Zutat (ohne Verlust, ohne Strafe).
+5. Fortschritt über Aufträge an der Werkbank und neue Rezepte.
+
+---
+
+## Player Motivation Profile
+
+### Primary Psychological Needs Served
+
+| Need | How This Game Satisfies It | Strength |
+| ---- | ---- | ---- |
+| **Autonomy** (freedom, meaningful choice) | Freie Wahl, wie man eine Kiste baut und welche Kisten man kombiniert | Core |
+| **Competence** (mastery, skill growth) | Sichtbar bessere Kisten (Durchsatz, Felder), wachsende Kisten-Bibliothek | Core |
+| **Relatedness** (connection, belonging) | Bewusst schwach; später evtl. Baupläne teilen | Minimal |
+
+### Player Type Appeal (Bartle Taxonomy)
+
+- [x] **Achievers** (goal completion, collection, progression) — How: Aufträge erfüllen, Rezepte freischalten, Kisten optimieren
+- [x] **Explorers** (discovery, understanding systems, finding secrets) — How: Systeme verstehen, neue Rezepte und Kombinationen entdecken
+- [ ] **Socializers** (relationships, cooperation, community) — How: kaum; später Datei-Sharing
+- [ ] **Killers/Competitors** (domination, PvP, leaderboards) — How: nicht bedient
+
+Quantic Foundry: primär *Creators* (Design, Bauen) und *Achievers* (Vervollständigung, Optimierung).
+
+### Flow State Design
+
+- **Onboarding curve**: Erste 10 Minuten: eine Maschine, ein Band, erstes Teil läuft. Dann erste Kiste anlegen, hineinsteigen, bauen, zurück zur Werkbank.
+- **Difficulty scaling**: Rezepte mit mehr Zutaten und Treibstoff, Kisten als Zutaten für andere Kisten, später Verschachtelung.
+- **Feedback clarity**: Etikett auf der Kiste mit gestempelten Werten („3/min ✓“, „~“ für zu langsam), belegte Felder.
+- **Recovery from failure**: Fehler stauen sich sichtbar und lösen sich nach Korrektur auf; Umbauen und Rückgängig sind kostenlos.
+
+---
+
+## Core Loop
+
+### Moment-to-Moment (30 seconds)
+Maschine setzen, Förderband ziehen, zusehen, wie das erste Teil durchläuft. Sichtbare Bewegung, leises Klicken und Zähler zeigen sofort, dass es läuft.
+
+### Short-Term (5-15 minutes)
+Eine Kiste fertig bauen, Engpässe finden, umbauen, bis sie rund läuft, zurück zur Werkbank. „Noch eine Kiste“: Das neue Produkt schaltet das nächste frei.
+
+### Session-Level (30-120 minutes)
+2–4 Kisten bauen oder verbessern, eine neue Produktstufe erreichen. Natürlicher Stopp: eine Kiste ist fertig. Haken: das nächste Rezept ist schon sichtbar, aber gesperrt.
+
+### Long-Term Progression
+Neue Rohstoffe, Maschinen, größere Kisteninnenräume und tiefere Verschachtelung. Langzeitziel: ein großes Endprodukt (z. B. eine Spieluhr) aus vielen verschachtelten Kisten.
+
+### Retention Hooks
+- **Curiosity**: Gesperrte, aber sichtbare Rezepte; was ergibt die nächste Kiste?
+- **Investment**: Die eigene Kisten-Bibliothek
+- **Social**: kaum (später Baupläne teilen)
+- **Mastery**: Bessere Kisten: mehr Durchsatz auf weniger Feldern
+
+---
+
+## Game Pillars
+
+### Pillar 1: Klein bleibt klein
+Alles, was zählt, passt auf einen Bildschirm.
+
+*Design test*: Zwischen „mehr Fläche“ und „eine weitere Kisten-Ebene“ wählen wir die Kisten-Ebene.
+
+### Pillar 2: Einmal bauen, für immer nutzen
+Was gelöst ist, wird zum Baustein. Jede Kiste ist eine Vorlage; verbessert man sie, werden alle Exemplare mit verbessert. Verbessern ist freiwillig.
+
+*Design test*: Zwischen „Kette neu bauen“ und „fertige Kiste kopieren“ wählen wir das Kopieren.
+
+### Pillar 3: Fehler sind sichtbar, nie bestrafend
+Gemütliches Tüfteln: kein Druck, nichts geht verloren oder kaputt. Umbauen und Rückgängig kosten nichts.
+
+*Design test*: Ein Band blockiert. Gehen Ressourcen verloren, oder stauen sie sich sichtbar und lösen sich nach der Korrektur auf? Sie stauen sich.
+
+### Pillar 4: Effizienz, die man sieht
+Die Herausforderung ist die bessere Kiste, gemessen an genau zwei Kennzahlen: Durchsatz und belegte Felder auf einem festen, kleinen Raster.
+
+*Design test*: Zwischen einer detaillierten Statistik-Tabelle und „3/min ✓“ wählen wir die einfache Anzeige.
+
+### Anti-Pillars (What This Game Is NOT)
+
+- **NOT lange Laufwege oder große Karten**: bricht *Klein bleibt klein*.
+- **NOT Kämpfe, Gegner oder Ausfälle als Strafe**: bricht *Fehler sind sichtbar, nie bestrafend*.
+- **NOT Verschleiß oder Wartung**: macht *Effizienz, die man sieht* zu kleinteilig. (Treibstoff ist dagegen erlaubt, als normale Zutat: Fehlt er, pausiert die Maschine sichtbar und läuft danach weiter.)
+- **NOT erneutes Nachbauen gelöster Ketten**: bricht *Einmal bauen, für immer nutzen*.
+
+---
+
+## Visual Identity Anchor
+
+**Richtung: Pappe & Stempel**
+
+**Visuelle Regel:** Alles muss so aussehen, als könnte man es aus Pappe, Klebeband und einem Stempelkissen am Küchentisch basteln.
+
+**Unterstützende Prinzipien:**
+1. *Die Kiste ist ein Karton.* Betritt man sie, sieht man die Innenseite mit aufgezeichnetem Raster; außen trägt sie ein Etikett mit gestempelten Werten. *Test:* Braucht eine Information ein zusätzliches HUD-Element, oder passt sie auf das Etikett? Aufs Etikett.
+2. *Unfertiges ist Umriss, Fertiges ist ausgefüllt* (aus der Richtung „Zeichentisch“ übernommen). *Test:* Wie zeigen wir, dass eine Maschine nicht läuft? Als Umriss, nicht mit Warnfarbe.
+3. *Flache, leicht unregelmäßige Formen in 2D von oben.* *Test:* 3D-Modell oder ausgeschnittene Form? Ausgeschnittene Form.
+
+**Farbphilosophie:** Die Grundwelt ist neutral (Packpapier-Braun, Creme, Holz). Kräftige Farbe tragen nur Ressourcen und Status. Jede Ressource hat eine Stempelfarbe **und** eine eigene Form, damit sie auch ohne Farbsehen unterscheidbar ist. Status: grünes „✓“, gelbes „~“. Kein Rot. Verschachtelungstiefe über hellere bis dunklere Kartontöne.
+
+---
+
+## Inspiration and References
+
+| Reference | What We Take From It | What We Do Differently | Why It Matters |
+| ---- | ---- | ---- | ---- |
+| Factorio | Produktionsketten, Bänder, Optimierungslust | Alles klein, keine Karte, keine Gegner, gelöste Ketten werden Bausteine | Zeigt, dass Automatisierung als Kernschleife trägt |
+| Satisfactory | Freude am Wachsen der Fabrik | Kein Laufen, kein 3D, alles auf einem Bildschirm | Zeigt den Reiz des Aufbaus, und was Niklas zu groß ist |
+| Alchemy Factory | Lange Fabrikstrecken mit kompaktem Charakter | Noch kompakter durch Verpacken; eigener Look | Niklas' Lieblingsmoment im Genre |
+| Sandustry | Gemütlicher Fabrik-Ton | Rasterbau in Kisten statt Welt | Zeigt, dass Fabrik und Gemütlichkeit zusammenpassen |
+| Opus Magnum | Effizienz auf kleiner Fläche, einfache Kennzahlen | Offenes Aufbauspiel statt einzelner Rätsel | Zeigt, dass Optimierung ohne Druck Spaß macht |
+
+**Non-game inspirations**: Basteln mit Pappkartons am Küchentisch, Stempel und Etiketten, Werkbänke von Tüftlern.
+
+---
+
+## Target Player Profile
+
+| Attribute | Detail |
+| ---- | ---- |
+| **Age range** | 16–45 |
+| **Gaming experience** | Mid-core |
+| **Time availability** | 30–90 Minuten abends, länger am Wochenende |
+| **Platform preference** | PC |
+| **Current games they play** | Factorio, Satisfactory, Alchemy Factory, Sandustry |
+| **What they're looking for** | Fabrik-Spaß ohne lange Wege, ohne wiederholtes Nachbauen, ohne Druck |
+| **What would turn them away** | Kämpfe, Zeitdruck, riesige Karten, Detail-Statistiken |
+
+---
+
+## Technical Considerations
+
+| Consideration | Assessment |
+| ---- | ---- |
+| **Recommended Engine** | Noch offen, keine Vorliebe. Wird mit `/setup-engine` gewählt. Kriterien laut Technical Director: fester Simulationstick getrennt vom Rendering, headless testbare Logik, gutes UI-System, Windows/Steam-Export, Lernmaterial für 2D-Raster-Spiele |
+| **Key Technical Challenges** | Band- und Stau-Simulation (deterministisch, ohne Verlust); Vorlagen/Exemplare inkl. Änderungen bei laufendem Betrieb; Verschachtelung und Zyklenverbot; Undo als Befehlssystem; versioniertes Speicherformat |
+| **Art Style** | 2D von oben, flache Vektorformen („Pappe & Stempel“) |
+| **Art Pipeline Complexity** | Low (eigene einfache 2D-Formen plus eine Pappe-Textur) |
+| **Audio Needs** | Minimal bis Moderate (sanftes Klicken, Plopp, ruhige Musik) |
+| **Networking** | None |
+| **Content Volume** | MVP: 4 Rohstoffe, ~8 Maschinen, ~12 Rezepte, ~10 Aufträge. Volle Vision: 40+ Rezepte, ein großes Endprodukt |
+| **Procedural Systems** | Keine |
+
+---
+
+## Risks and Open Questions
+
+### Design Risks
+- Verschachtelte Kisten könnten unübersichtlich werden.
+- Ohne Bedrohung oder Knappheit muss der Antrieb allein aus Aufträgen und Rezepten kommen.
+- Wenn eine gelöste Kiste für immer reicht, fehlt eventuell der Anreiz zum Verbessern.
+
+### Technical Risks
+- TD-FEASIBILITY: **CONCERNS** (machbar, kein Risiko macht das Konzept ungültig).
+- Band-/Stau-Simulation ist das klassische Solo-Risiko: fester Tick, diskrete Band-Plätze, feste Update-Reihenfolge, Unit-Tests („Band voll ⇒ kein Teil geht verloren“).
+- Vorlagen-Änderungen bei laufenden Exemplaren: Teile in Puffer leeren, getrennte Anschlüsse sichtbar markieren.
+- Datenmodell rekursiv ab Tag 1 mit Zyklenverbot, auch wenn das MVP nur eine Ebene nutzt; Kisten-Schnittstelle (Ports mit Puffern) so bauen, dass später eine Ratenberechnung dahinter passt.
+- Undo von Anfang an als Befehlssystem; Spielstand mit Versionsnummer.
+- Steam-Build und Cloud-Saves früh einmal testen.
+
+### Market Risks
+- Das Fabrik-Genre hat bekannte, große Vertreter (nicht recherchiert).
+- Ziel ist Hobby; Marktgröße nicht recherchiert.
+
+### Scope Risks
+- PR-SCOPE: **OPTIMISTIC**. Der Producer schätzt das MVP auf 6–10 Monate Teilzeit (inkl. Engine-Einarbeitung), gesamt 12–20 Monate für die mittlere Stufe und 2,5–4 Jahre für die volle Vision. Niklas hat entschieden, die eigenen Schätzungen unten zu behalten; diese Abweichung ist das größte Zeitrisiko.
+- Ohne Frist ist Motivation das Hauptrisiko, vor allem beim Übergang vom MVP zur mittleren Stufe (Inhalte, Tutorial, Steam).
+- Erstes Spiel: Engine-Einarbeitung ist nicht eingerechnet.
+
+### Open Questions
+- Fühlt sich das Verpacken einer Kiste wie eine Belohnung an? → Prototyp.
+- Wie groß ist das Raster genau (8×8)? → Prototyp.
+- Welche Engine? → `/setup-engine`.
+- Welches kleinere Endprodukt schließt die mittlere Stufe ab? → `/map-systems` bzw. Design.
+
+---
+
+## MVP Definition
+
+**Core hypothesis**: Kisten bauen, verpacken und als Bausteine wiederverwenden macht in Sitzungen von 30+ Minuten Spaß.
+
+**Required for MVP**:
+1. Werkbank als Hub; Kiste anlegen, betreten, verlassen
+2. Festes 8×8-Raster mit ~8 Maschinen und Förderbändern
+3. 4 Rohstoffe inkl. Kohle als Treibstoff, ~12 Rezepte
+4. Kiste als Block mit Ein- und Ausgängen; Vorlagen mit Exemplaren
+5. Anzeige von Durchsatz und belegten Feldern
+6. ~10 Aufträge an der Werkbank
+7. Eine Verschachtelungsebene; Speichern und Laden
+
+**Explicitly NOT in MVP** (defer to later):
+- Mehr als eine Verschachtelungsebene
+- Sound, Tutorial, Steam-Build
+- Baupläne teilen
+- Größere, freischaltbare Kisteninnenräume
+
+### Scope Tiers (if budget/time shrinks)
+
+| Tier | Content | Features | Timeline |
+| ---- | ---- | ---- | ---- |
+| **MVP** | 4 Rohstoffe, ~8 Maschinen, ~12 Rezepte, ~10 Aufträge | Kernschleife, eine Verschachtelungsebene, Vorlagen, Speichern | 3–5 Monate Teilzeit |
+| **Mittlere Stufe** (Fallback bei Zeitmangel) | ~25 Rezepte, ~30 Aufträge | 2 Verschachtelungsebenen, größere Kisten freischaltbar, Sound, Tutorial, Steam-Build | +6–9 Monate |
+| **Full Vision** | 40+ Rezepte, großes Endprodukt (z. B. Spieluhr) | Unbegrenzte Verschachtelung, Baupläne teilen (Datei), Feinschliff | 1,5–2,5 Jahre gesamt, solo |
+
+---
+
+## Next Steps
+
+- [ ] Engine wählen (`/setup-engine`)
+- [ ] **Kern-Idee als Prototyp** (`/prototype`), bevor GDDs entstehen
+- [ ] Art Bible (`/art-bible`)
+- [ ] Konzept prüfen (`/design-review design/gdd/game-concept.md`)
+- [ ] Wenn der Prototyp überzeugt: Systeme zerlegen (`/map-systems`)
+- [ ] Jedes System designen (`/design-system [system-name]`), danach `/design-review`
+- [ ] Architektur (`/create-architecture`, `/architecture-decision`, `/architecture-review`)
+- [ ] Vertical Slice in Pre-Production (`/vertical-slice`) und Playtest (`/playtest-report`)
+- [ ] Stage-Gate (`/gate-check`)
