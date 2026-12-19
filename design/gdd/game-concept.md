@@ -1,13 +1,13 @@
 # Game Concept: Kistenwerk
 
 *Created: 2026-12-18*
-*Status: Draft (überarbeitet 2026-12-19: Thema Spieluhr-Werkstatt)*
+*Status: Draft (überarbeitet 2026-12-19: Thema Uhrwerk-Automat, die Uhr ist sein Herz)*
 
 ---
 
 ## Elevator Pitch
 
-> Kistenwerk ist ein gemütliches Fabrik-Aufbauspiel, in dem du an einer Werkbank Spieluhren baust. Aus Kupfer, Zink, Eisen, Holz, Sand, Ton und Wolle stellst du in kleinen Kisten Messingwalzen, Stahlkämme, Federn und Gehäuse her. Jedes eingebaute Teil spielt ein Stück mehr von der Melodie, bis die Spieluhr ganz erklingt.
+> Kistenwerk ist ein gemütliches Fabrik-Aufbauspiel, in dem du an einer Werkbank Stück für Stück einen Uhrwerk-Automaten baust. Zuerst baust du eine Uhr: sie wird sein Herz. Danach entstehen Kopf, Rumpf, Arme und Beine aus Messing, Stahl, Glas, Porzellan, Silber und Leder, hergestellt in kleinen Kisten. Jedes eingesetzte Teil erweckt ihn ein Stück mehr zum Leben, bis er aufsteht.
 
 ---
 
@@ -15,7 +15,7 @@
 
 | Aspect | Detail |
 | ---- | ---- |
-| **Genre** | Fabrik-Aufbauspiel / Automatisierung, gemütlich (Cozy), mit Optimierungs-Rätsel-Anteil; Thema: Spieluhr-Werkstatt |
+| **Genre** | Fabrik-Aufbauspiel / Automatisierung, gemütlich (Cozy), mit Optimierungs-Rätsel-Anteil; Thema: Uhrmacher-Werkstatt, die einen Uhrwerk-Automaten baut (leichte Fantasie) |
 | **Platform** | PC (Steam / Epic) |
 | **Target Audience** | Fabrikspiel-Fans, denen große Karten zu viel sind, und gemütliche Aufbau- und Puzzle-Spielende (siehe Target Player Profile) |
 | **Player Count** | Einzelspieler |
@@ -28,40 +28,52 @@
 
 ## Core Fantasy
 
-Ich bin Spieluhrmacher an meiner eigenen Werkbank. Meine Werkstatt wird immer mächtiger und bleibt trotzdem winzig: Was ich einmal gelöst habe, gehört mir für immer als Baustein. Aus diesen Bausteinen entsteht Stück für Stück eine Spieluhr, und ich *höre*, wie sie mit jedem Teil vollständiger wird.
+Ich bin Uhrmacher an meiner eigenen Werkbank. Meine Werkstatt wird immer mächtiger und bleibt trotzdem winzig: Was ich einmal gelöst habe, gehört mir für immer als Baustein. Aus diesen Bausteinen baue ich zuerst eine Uhr, und aus der Uhr wird das Herz eines Automaten, der neben meiner Werkbank Teil für Teil lebendig wird.
 
 ---
 
 ## Unique Hook
 
-Wie Factorio, **und außerdem** packst du jede fertige Produktionskette in eine Kiste, die zu einer neuen Maschine wird. Die ganze Fabrik passt auf einen Bildschirm, einfache Ketten baust du nie zweimal, und das Ziel ist kein Raketenstart, sondern eine Spieluhr, deren Melodie mit jedem eingebauten Teil wächst. Eine Spieluhr ist selbst eine kleine Kiste voller Mechanik: Thema und Mechanik passen zusammen.
+Wie Factorio, **und außerdem** packst du jede fertige Produktionskette in eine Kiste, die zu einer neuen Maschine wird. Die ganze Fabrik passt auf einen Bildschirm, einfache Ketten baust du nie zweimal, und das Ziel ist kein Raketenstart, sondern ein Uhrwerk-Automat, der mit jedem eingesetzten Teil lebendiger wird. Ein Uhrwerk ist selbst eine kleine Kiste voller Mechanik: Thema und Mechanik passen zusammen.
 
 Struktur (in Niklas' Worten): Eine Werkbank dient als Hub, an der man Kisten erstellt. In die Kiste baut man die Produktion hinein. Ist man mit der Kiste „fertig“, geht man zurück zur Werkbank, und dort ist nur noch eine kleine Kiste.
 
 ---
 
-## Thema: Die Spieluhr-Werkstatt
+## Thema: Der Uhrwerk-Automat
 
-*Entschieden von Niklas am 2026-12-19: Großes Ziel ist eine Spieluhr auf der Werkbank, gebaut aus mehreren kombinierten Materialien; mehrere Spieluhren als Kapitel.*
+*Entschieden von Niklas am 2026-12-19: „Dann lieber nicht mit einer Spieluhr beginnen sondern mit einer Uhr das die Uhr der Kern ist und man nach und nach die Bauteile des Roboter baut, die materialen find ich gut und Bauteile auch“. Ersetzt das frühere Spieluhr-Thema.*
 
-### Die Spieluhr auf der Werkbank
-Mitten auf der Werkbank steht das offene Gehäuse der aktuellen Spieluhr. Es ersetzt den Auftragskorb: Es hat **Bauteil-Plätze** (z. B. Walze, Tonkamm, Uhrwerk), jeder mit einem Bedarf („1 Walze“, „12 Messingzahnräder“). Ist ein Platz voll, wird das Bauteil sichtbar eingesetzt und **die Melodie bekommt eine Stimme dazu**: zuerst ein paar einzelne Töne, dann die Melodie, dann Begleitung, am Ende dreht sich die Figur. Eine fertige Spieluhr spielt ihr ganzes Lied, wandert ins Regal und das nächste Kapitel beginnt.
+### Die Uhr auf der Werkbank, der Automat daneben
+In Kapitel 1 steht mitten auf der Werkbank das offene Gehäuse einer Uhr. Es ersetzt den Auftragskorb: Es hat **Bauteil-Plätze** (Gehäuse, Feder, Zifferblatt, Uhrwerk), jeder mit einem Bedarf („1 Uhrwerk“, „12 Messingzahnräder“). Ist ein Platz voll, wird das Bauteil sichtbar eingesetzt. Wenn das Uhrwerk sitzt, **tickt die Uhr zum ersten Mal**: das Herz schlägt.
+
+Danach wandert die Uhr in die Brust eines leeren **Montagegestells** neben der Werkbank. Dort entsteht der Automat, ein mannshoher Roboter im Uhrwerk-Stil. Er hat dieselbe Art Bauteil-Plätze (Kopf, Rumpf, Arme, Beine). Jedes eingesetzte Teil macht ihn sichtbar und hörbar lebendiger: erst tickt das Herz, dann öffnen sich die Augen, dann atmet und pfeift der Blasebalg, dann bewegen sich die Arme, am Ende steht er auf.
+
+- **Fantasie, aber leise:** keine Magie-Effekte, sondern „was wäre, wenn Uhrmacher zaubern könnten“. Der Look bleibt die alte Werkstatt.
+- **Klang als Belohnung:** Jedes Teil bringt einen eigenen Klang dazu (Ticken, Klicken der Augenlider, Pfeifen des Blasebalgs, Surren der Arme, Schritte). Der Blasebalg mit Pfeifen kann kleine Melodien spielen.
+- **Offene Idee:** ob der fertige Automat danach in der Werkstatt hilft (z. B. als lebender Aufzug zwischen Regalen).
 
 ### Klein anfangen: Stufen in Kapitel 1 (Niklas' Idee, 2026-12-19)
 
 Niklas: „Was wenn man am Anfang nur Holz und Eisen hat und kleine Sachen macht (Zahnräder, Bolzen, etc.) und man muss eine gewisse Anzahl anfertigen um die nächste Stufe freizuschalten“.
 
-Kapitel 1 ist in **drei Stufen** geteilt. Jede Stufe hat ein **Auftragsbuch** mit Stückzahlen (Werte vorläufig, folgen im Balancing). Sind alle Stückzahlen abgeliefert, schaltet die nächste Stufe neue Rohstoffe, Maschinen und Rezepte frei, und es gibt ein Bauteil für die Spieluhr. So klingt schon früh der erste Ton.
+Kapitel 1 ist in **drei Stufen** geteilt. Jede Stufe hat ein **Auftragsbuch** mit Stückzahlen (Werte vorläufig, folgen im Balancing). Sind alle Stückzahlen abgeliefert, schaltet die nächste Stufe neue Rohstoffe, Maschinen und Rezepte frei, und es gibt ein Bauteil für die Uhr.
 
-| Stufe | Neue Rohstoffe | Neue Maschinen | Auftragsbuch (vorläufig) | Belohnung für die Spieluhr |
+| Stufe | Neue Rohstoffe | Neue Maschinen | Auftragsbuch (vorläufig) | Belohnung für die Uhr |
 | ---- | ---- | ---- | ---- | ---- |
-| 1 Lehrling | Holz, Eisenerz | Säge, Ofen, Drehbank, Presse | 30 Bretter, 20 Bolzen, 10 Eisenzahnräder | **Gehäuse** (erste Stimme: Takt) |
-| 2 Geselle | Kohle | Schmelztiegel, Kammschneider, Montage | 15 Stahl, 10 Stahlstifte, 2 Kurbeln, 1 Tonkamm | **Kurbel** und **Tonkamm** (erste Töne) |
-| 3 Meister | Kupfererz, Zinkerz | (Schmelztiegel kann jetzt Messing) | 20 Messing, 10 Messingstifte, 1 Walze | **Walze** (die Melodie) |
+| 1 Lehrling | Holz, Eisenerz | Säge, Ofen, Drehbank, Presse | 30 Bretter, 20 Bolzen, 10 Eisenzahnräder | **Uhrgehäuse** |
+| 2 Geselle | Kohle | Schmelztiegel, Federwickler, Montage | 15 Stahl, 10 Stahlstifte, 2 Federn, 1 Zifferblatt | **Feder** und **Zifferblatt mit Zeigern** (die Zeiger lassen sich stellen) |
+| 3 Meister | Kupfererz, Zinkerz | (Schmelztiegel kann jetzt Messing) | 20 Messing, 12 Messingzahnräder, 1 Uhrwerk | **Uhrwerk**: die Uhr tickt, das Herz schlägt |
 
 - **Treibstoff von Anfang an:** In Stufe 1 heizt der Ofen mit Holz. Ab Stufe 2 gibt es Kohle, die viel länger brennt. Der Treibstoff-Wechsel ist die erste spürbare Verbesserung.
 - **Was abgeliefert wird, ist weg.** Darum lohnt es sich, Ketten zu bauen, die dauerhaft laufen, statt einmal von Hand zu sammeln. Das Material für neue Maschinen (siehe *Bauen kostet Material*) kommt aus denselben Ketten ins Lager.
-- **Kapitel 2 und 3** bringen weitere Stufen mit eigenen Auftragsbüchern nach demselben Muster.
+- **Kapitel 2 bis 4** bringen weitere Stufen mit eigenen Auftragsbüchern nach demselben Muster.
+
+### Kapitel (je ein Teil des Automaten)
+1. **Die Uhr (das Herz):** Gehäuse, Feder, Zifferblatt, Uhrwerk, freigeschaltet in drei Stufen (Lehrling, Geselle, Meister). Holz und Eisen zuerst, dann Kohle, dann Kupfer und Zink. Am Ende tickt die Uhr und kommt in die Brust des Montagegestells. **= MVP.**
+2. **Der Kopf:** Porzellangesicht, Kristall-Linsen, Messingschädel mit Nockenwelle (bewegt Augenlider und Mund). Neu: Sand (Glas), Quarz (Kristall), Ton (Porzellan). Die Augen öffnen sich. Kisten in Kisten (Ebene 2).
+3. **Rumpf und Arme:** Messingpanzer, Silberdraht als „Nerven“, Blasebalg mit Pfeifen (die Stimme), Kugelgelenke, Zahnstangen, Lederriemen, Samtpolster. Neu: Silbererz, Wolle, Fell (Leder). Der Automat atmet, pfeift und bewegt die Arme.
+4. **Beine und Erwachen:** Kugelgelenke, Kettenglieder, Uhrmacheröl; zum Schluss bekommt das Herz einen **Glimmerstein-Kern** und eine **Hauptfeder**. Neu: Ölsaat, Glimmerstein. Der Automat steht auf.
 
 ### Rohstoffe (Quellen an der Werkbank, freigeschaltet nach Stufe)
 | Rohstoff | Form | ab |
@@ -72,8 +84,13 @@ Kapitel 1 ist in **drei Stufen** geteilt. Jede Stufe hat ein **Auftragsbuch** mi
 | Kupfererz | orangebrauner Brocken | Kapitel 1, Stufe 3 |
 | Zinkerz | hellgrauer Brocken | Kapitel 1, Stufe 3 |
 | Sand | ockerfarbener Haufen | Kapitel 2 |
-| Ton | rotbraun-gedeckter Klumpen (kein Signalrot) | Kapitel 3 |
+| Quarz | klarer, sechseckiger Kristall | Kapitel 2 |
+| Ton | rotbraun-gedeckter Klumpen (kein Signalrot) | Kapitel 2 |
+| Silbererz | hellgrau glänzender Brocken mit Adern | Kapitel 3 |
 | Wolle | weißes Knäuel | Kapitel 3 |
+| Fell | braunes, gerolltes Stück | Kapitel 3 |
+| Ölsaat | kleiner Sack mit gelben Körnern (auch Treibstoff) | Kapitel 4 |
+| Glimmerstein | selten, leuchtet schwach; teure Quelle, wenige Stück pro Minute | Kapitel 4 |
 
 ### Rezeptbaum (Materialien werden kombiniert)
 - **Ofen** (+ Holz oder Kohle als Treibstoff): Eisenerz → Eisenbarren · Kupfererz → Kupfer · Zinkerz → Zink
@@ -81,42 +98,16 @@ Kapitel 1 ist in **drei Stufen** geteilt. Jede Stufe hat ein **Auftragsbuch** mi
 - **Drehbank**: Brett → Holzachse · Eisenbarren → **Bolzen** · Stahl → Stahlstift · Messing → Messingstift
 - **Presse**: Eisenbarren → **Eisenzahnrad** · Stahl → Stahlblech · Messing → Messingzahnrad
 - **Schmelztiegel** (+ Kohle): Eisenbarren + Kohle → **Stahl** (Stufe 2) · Kupfer + Zink → **Messing** (Stufe 3)
-- **Kammschneider**: Stahlblech → **Tonkamm**
-- **Montage** (2–3 Zutaten): Bretter + Bolzen → **Gehäuse** · Holzachse + Stahlstift → **Kurbel** · Messing + Messingstift → **Walze**
-- Kapitel 2: **Federwickler**: Stahlblech → Feder · **Montage**: Messingzahnrad + Feder + Holzachse → **Uhrwerk** · **Glasofen** (+ Kohle): Sand → Glas · **Glasbläser**: Glas → **Glaskuppel**
-- Kapitel 3: **Spinnrad**: Wolle → Garn · **Webstuhl**: Garn → **Samt** · **Töpferscheibe**: Ton → Rohling · **Brennofen** (+ Kohle): Rohling + Glas → **Porzellanfigur**
+- **Federwickler**: Stahlblech → **Feder**
+- **Montage** (2–3 Zutaten): Bretter + Bolzen → **Uhrgehäuse** · Brett + Stahlstift → **Zifferblatt mit Zeigern** · Messingzahnrad + Feder + Holzachse → **Uhrwerk**
+- Kapitel 2: **Glasofen** (+ Kohle): Sand → Glas · **Kristallschleifer**: Quarz → Kristall; Kristall + Glas → **Kristall-Linse** · **Töpferscheibe**: Ton → Rohling · **Brennofen** (+ Kohle): Rohling + Glas → **Porzellangesicht** · **Feinmechanik-Bank**: Stahlstift + Messingzahnrad → **Nockenwelle**
+- Kapitel 3: **Drahtzieherei**: Silber → **Silberdraht** · **Spinnrad**: Wolle → Garn · **Webstuhl**: Garn → **Samt** · **Gerberei**: Fell → **Leder** · **Feinmechanik-Bank**: Stahl + Messingstift → **Kugelgelenk** · Stahlblech + Stahlstift → **Zahnstange** · **Presse**: Messing → **Messingpanzer** · **Montage**: Leder + Brett + Messingstift → **Blasebalg mit Pfeifen**
+- Kapitel 4: **Ölpresse**: Ölsaat → **Uhrmacheröl** (schmiert Gelenke; zweiter Treibstoff neben Kohle) · **Presse**: Stahl → **Kettenglied** · **Feinmechanik-Bank**: Feder + Feder + Stahlblech → **Hauptfeder** · Glimmerstein + Kristall + Silberdraht → **Glimmerstein-Kern**
 
-Kein Spieluhr-Teil entsteht aus nur einem Material: Das Gehäuse braucht Holz und Eisen, die Kurbel Holz und Stahl, die Walze zwei Messing-Zwischenstufen, das Uhrwerk (Kapitel 2) Messing, Stahl und Holz. Genau diese Unterketten wandern in Kisten („Messing-Kiste“, „Feder-Kiste“) und werden später in größeren Kisten verschachtelt („Uhrwerk-Kiste“ enthält Zahnrad-Kiste und Feder-Kiste).
+Kein Uhr- oder Automatenteil entsteht aus nur einem Material: Das Uhrgehäuse braucht Holz und Eisen, das Zifferblatt Holz und Stahl, das Uhrwerk Messing, Stahl und Holz. Genau diese Unterketten wandern in Kisten („Messing-Kiste“, „Feder-Kiste“) und werden später in größeren Kisten verschachtelt („Uhrwerk-Kiste“ enthält Zahnrad-Kiste und Feder-Kiste). Die Uhrwerk-Kiste aus Kapitel 1 wird später wieder gebraucht, z. B. für die Gelenke: einmal bauen, für immer nutzen.
 
-### Kapitel (je eine Spieluhr, je ein Lied)
-1. **Die Kurbel-Spieluhr:** Gehäuse, Kurbel, Tonkamm, Walze, freigeschaltet in drei Stufen (Lehrling, Geselle, Meister). Holz und Eisen zuerst, dann Kohle, dann Kupfer und Zink. Man dreht selbst: die Melodie spielt, solange man kurbelt.
-2. **Die Uhrwerk-Spieluhr mit Glaskuppel:** + Uhrwerk (Feder, Zahnräder), Glaskuppel. Neu: Sand, Glas. Die Uhr spielt von allein. Kisten in Kisten (Ebene 2).
-3. **Die Tänzerin:** + Porzellanfigur, Samtfutter, drehender Sockel. Neu: Ton, Wolle. Die Figur dreht sich zur Melodie.
-
-Jedes Lied ist eine eigene, ruhige Melodie (Original-Kompositionen, keine bekannten Stücke).
-
-### Lategame: Der Uhrwerk-Automat (Niklas' Idee, 2026-12-19)
-
-Niklas: „Oder kann man auf die Fantasie Schiene gehen und man macht einen Roboter in einem Uhrwerk Stil als lategame“.
-
-Nach den Spieluhren wird die Werkstatt fantastischer: Das große Endziel ist ein **Uhrwerk-Automat**, ein mannshoher Roboter aus Messing, Stahl, Glas und Porzellan, der neben der Werkbank Stück für Stück entsteht. Er bündelt alles Gelernte: Uhrwerke und Federn als Antrieb, Glaslinsen als Augen, ein Porzellangesicht, Samt in den Gelenken. Wie die Spieluhr hat er **Bauteil-Plätze** (Rumpf, Kopf, Arme, Beine, Herz-Uhrwerk); jedes eingesetzte Teil erweckt ihn ein Stück mehr zum Leben (erst tickt das Herz, dann öffnen sich die Augen, dann bewegt er die Arme). Ist er fertig, steht er auf und spielt die Lieder aller Spieluhren.
-
-- **Einordnung:** nach Kapitel 3, als Kapitel 4 bzw. Lategame; gehört zur vollen Vision, nicht zum MVP.
-- **Fantasie, aber leise:** keine Magie-Effekte, sondern „was wäre, wenn Uhrmacher zaubern könnten“. Der Look bleibt die alte Werkstatt.
-- **Neue Materialien und Bauteile nur für den Automaten** (Niklas: „Ich glaube es wäre aber gut das man noch andere materialen oder andere Bauteil dazu bringt mit dem Roboter“). Kapitel 4 soll sich nicht wie eine Wiederholung anfühlen:
-
-| Neu im Kapitel 4 | Woher | Wofür |
-| ---- | ---- | ---- |
-| **Silbererz** → Silber → Silberdraht | neue Quelle, Ofen, neue *Drahtzieherei* | „Nerven“: Leitungen in Armen und Beinen |
-| **Quarz** → geschliffener Kristall | neue Quelle, neuer *Kristallschleifer* | Taktgeber im Herz-Uhrwerk, Linsen der Augen |
-| **Glimmerstein** (selten, leuchtet schwach) | neue Quelle, teuer, wenige Stück pro Minute | Kern des Herz-Uhrwerks: die leise Fantasie des Spiels |
-| **Ölsaat** → Uhrmacheröl | neue Quelle, neue *Ölpresse* | Schmiert Gelenke; zweiter Treibstoff neben Kohle |
-| **Leder** (aus Wolle-Kette: Schaffell) | neue *Gerberei* | Riemen und Gelenkmanschetten |
-| Neue Bauteile | Montage und neue *Feinmechanik-Bank* | **Kugelgelenk**, **Zahnstange**, **Nockenwelle**, **Kettenglied**, **Hauptfeder**, **Blasebalg mit Pfeifen** (die Stimme des Automaten) |
-
-  Zuordnung zu den Plätzen: **Herz-Uhrwerk** = Glimmerstein-Kern + Kristall-Taktgeber + Hauptfeder · **Kopf** = Porzellangesicht + Kristall-Linsen + Blasebalg mit Pfeifen · **Rumpf** = Messingpanzer + Nockenwelle + Silberdraht · **Arme** = Kugelgelenke + Zahnstangen + Lederriemen · **Beine** = Kugelgelenke + Kettenglieder + Uhrmacheröl.
-- **Offene Ideen:** ob der fertige Automat danach in der Werkstatt hilft (z. B. als lebender Aufzug zwischen Regalen).
-
+### Zuordnung der Automaten-Teile zu den Plätzen
+**Herz** = Uhr aus Kapitel 1, im Finale + Glimmerstein-Kern + Hauptfeder · **Kopf** = Porzellangesicht + Kristall-Linsen + Nockenwelle · **Rumpf** = Messingpanzer + Silberdraht + Blasebalg mit Pfeifen · **Arme** = Kugelgelenke + Zahnstangen + Lederriemen (Leder) + Samtpolster (Samt) · **Beine** = Kugelgelenke + Kettenglieder + Uhrmacheröl.
 
 ---
 
@@ -156,9 +147,9 @@ Die Werkbank wird nicht breiter, sondern höher (Säule *Klein bleibt klein*).
 
 | Aesthetic | Priority | How We Deliver It |
 | ---- | ---- | ---- |
-| **Sensation** (sensory pleasure) | 3 | Werkstatt-Look mit Holz, Messing und warmem Licht, Kisten-„Plopp“, laufende Bänder und vor allem die Melodie, die mit jedem Bauteil wächst |
-| **Fantasy** (make-believe, role-playing) | 5 | Spieluhrmacher an der eigenen Werkbank |
-| **Narrative** (drama, story arc) | N/A | Leichter Rahmen: drei Spieluhren als Kapitel, jede mit eigenem Lied |
+| **Sensation** (sensory pleasure) | 3 | Werkstatt-Look mit Holz, Messing und warmem Licht, Kisten-„Plopp“, laufende Bänder und vor allem der Automat, der mit jedem Teil ticken, blinzeln, pfeifen und sich bewegen lernt |
+| **Fantasy** (make-believe, role-playing) | 5 | Uhrmacher an der eigenen Werkbank, der einen Automaten zum Leben erweckt |
+| **Narrative** (drama, story arc) | N/A | Leichter Rahmen: vier Kapitel, je ein Teil des Automaten (Uhr als Herz, Kopf, Rumpf und Arme, Beine und Erwachen) |
 | **Challenge** (obstacle course, mastery) | 1 | Kisten effizienter machen: mehr Durchsatz auf weniger Feldern |
 | **Fellowship** (social connection) | 7 | Später evtl. Baupläne als Datei teilen |
 | **Discovery** (exploration, secrets) | 5 | Neue Rezepte und Rohstoffe, gesperrte nächste Rezepte sichtbar |
@@ -176,7 +167,7 @@ Die Werkbank wird nicht breiter, sondern höher (Säule *Klein bleibt klein*).
 2. Kiste als Baustein: Eine fertige Kiste wird an der Werkbank ein Block mit Ein- und Ausgängen.
 3. Vorlagen und Exemplare: Jede Kiste ist eine Vorlage; Verbesserungen gelten für alle Exemplare.
 4. Produktionssimulation mit sichtbarem Stau und Treibstoff als Zutat (ohne Verlust, ohne Strafe).
-5. Fortschritt über die Spieluhr: Bauteil-Plätze statt Aufträge; jedes eingesetzte Bauteil fügt der Melodie eine Stimme hinzu.
+5. Fortschritt über Uhr und Automat: Bauteil-Plätze statt Aufträge; jedes eingesetzte Teil macht ihn sichtbar und hörbar lebendiger.
 6. Materialien kombinieren: Legierungen (Messing, Stahl) und Endteile aus 2–3 verschiedenen Materialien.
 
 ---
@@ -193,7 +184,7 @@ Die Werkbank wird nicht breiter, sondern höher (Säule *Klein bleibt klein*).
 
 ### Player Type Appeal (Bartle Taxonomy)
 
-- [x] **Achievers** (goal completion, collection, progression) — How: Bauteil-Plätze füllen, Spieluhren vollenden, Rezepte freischalten, Kisten optimieren
+- [x] **Achievers** (goal completion, collection, progression) — How: Bauteil-Plätze füllen, den Automaten vollenden, Rezepte freischalten, Kisten optimieren
 - [x] **Explorers** (discovery, understanding systems, finding secrets) — How: Systeme verstehen, neue Rezepte und Kombinationen entdecken
 - [ ] **Socializers** (relationships, cooperation, community) — How: kaum; später Datei-Sharing
 - [ ] **Killers/Competitors** (domination, PvP, leaderboards) — How: nicht bedient
@@ -221,10 +212,10 @@ Eine Kiste fertig bauen, Engpässe finden, umbauen, bis sie rund läuft, zurück
 2–4 Kisten bauen oder verbessern, eine neue Produktstufe erreichen. Natürlicher Stopp: eine Kiste ist fertig. Haken: das nächste Rezept ist schon sichtbar, aber gesperrt.
 
 ### Long-Term Progression
-Kapitel für Kapitel eine neue Spieluhr: neue Rohstoffe, Maschinen, größere Kisteninnenräume und tiefere Verschachtelung. Fertige Spieluhren stehen im Regal und spielen auf Klick ihr Lied. Ziel: die Tänzerin-Spieluhr aus Kapitel 3.
+Kapitel für Kapitel ein neues Teil des Automaten: neue Rohstoffe, Maschinen, größere Kisteninnenräume und tiefere Verschachtelung. Der Automat steht die ganze Zeit sichtbar neben der Werkbank und wächst mit. Ziel: er steht auf (Kapitel 4).
 
 ### Retention Hooks
-- **Curiosity**: Gesperrte, aber sichtbare Rezepte; wie klingt die Melodie mit dem nächsten Bauteil?
+- **Curiosity**: Gesperrte, aber sichtbare Rezepte; was kann der Automat, wenn das nächste Teil sitzt?
 - **Investment**: Die eigene Kisten-Bibliothek
 - **Social**: kaum (später Baupläne teilen)
 - **Mastery**: Bessere Kisten: mehr Durchsatz auf weniger Feldern
@@ -274,7 +265,7 @@ Die Herausforderung ist die bessere Kiste, gemessen an genau zwei Kennzahlen: Du
 1. *Die grüne Arbeitsmatte ist das Spielfeld.* Sie trägt das 11 × 7-Raster (12 cm pro Feld), alles Gebaute steht darauf. *Test:* Steht etwas außerhalb der Matte? Dann ist es Deko oder Menü, kein Bauteil.
 2. *Die Schubladen sind die Menüs* (Niklas' Idee, Verteilung am 2026-12-19 bestätigt). Kein schwebendes Menü über der Werkbank: Eine Schublade gleitet auf, die Kamera schwenkt kurz darauf, der Inhalt erscheint davor.
    - Große Schublade vorne: **Bauteile** (Bänder, Maschinen, Verteiler; in die Schnellleiste ziehen).
-   - Schrank rechts, von oben nach unten: **Verbesserungen** (Marken ausgeben), **Deine Kisten**, **Lager** (Bestände), **Spieluhr-Pläne** (die Holzschublade: nächstes Ziel, fehlende Teile), **Einstellungen und Speichern**.
+   - Schrank rechts, von oben nach unten: **Verbesserungen** (Marken ausgeben), **Deine Kisten**, **Lager** (Bestände), **Bauplan des Automaten** (die Holzschublade: nächstes Ziel, fehlende Teile), **Einstellungen und Speichern**.
 3. *Stehendes ist sichtbar, nie bestrafend:* Eine Maschine ohne Arbeit steht still und dunkel, eine laufende dampft, glüht oder dreht sich. *Test:* Wie zeigen wir, dass eine Maschine nicht läuft? Sie bewegt sich nicht, kein Warnsignal.
 
 **Farbphilosophie:** Die Grundwelt ist warm und gedämpft (helles Eichenholz, graues Metall, grüner Filz). Kräftige Farbe tragen nur Rohstoffe, Glut und Status. Jede Ressource hat eine eigene Farbe **und** Form, damit sie auch ohne Farbsehen unterscheidbar ist. Status: grünes „✓“, gelbes „~“. Kein Rot. Abnutzung und Kratzer kommen über Texturen.
@@ -291,7 +282,7 @@ Die Herausforderung ist die bessere Kiste, gemessen an genau zwei Kennzahlen: Du
 | Sandustry | Gemütlicher Fabrik-Ton | Rasterbau in Kisten statt Welt | Zeigt, dass Fabrik und Gemütlichkeit zusammenpassen |
 | Opus Magnum | Effizienz auf kleiner Fläche, einfache Kennzahlen | Offenes Aufbauspiel statt einzelner Rätsel | Zeigt, dass Optimierung ohne Druck Spaß macht |
 
-**Non-game inspirations**: Basteln mit Pappkartons am Küchentisch, Stempel und Etiketten, Werkbänke von Tüftlern, echte Spieluhren (Stiftwalze, Stahlkamm, Federwerk), Uhrmacherwerkstätten.
+**Non-game inspirations**: Basteln mit Pappkartons am Küchentisch, Stempel und Etiketten, Werkbänke von Tüftlern, Uhrmacherwerkstätten, echte Uhrwerke (Federwerk, Unruh, Zahnräder), historische Schreib- und Musik-Automaten des 18. Jahrhunderts.
 
 ---
 
@@ -317,9 +308,9 @@ Die Herausforderung ist die bessere Kiste, gemessen an genau zwei Kennzahlen: Du
 | **Key Technical Challenges** | Band- und Stau-Simulation (deterministisch, ohne Verlust); Vorlagen/Exemplare inkl. Änderungen bei laufendem Betrieb; Verschachtelung und Zyklenverbot; Undo als Befehlssystem; versioniertes Speicherformat |
 | **Art Style** | 3D, Kamera schräg von oben auf eine alte Holzwerkbank („Die alte Werkstatt“) |
 | **Art Pipeline Complexity** | Medium (einfache 3D-Modelle aus Sculta, dazu Holz-, Metall- und Filztexturen in Unreal) |
-| **Audio Needs** | Moderate: die Spieluhr-Melodie ist Belohnung und Fortschrittsanzeige (Stimmen werden je Bauteil zugeschaltet); dazu sanftes Klicken und Plopp |
+| **Audio Needs** | Moderate: jedes eingesetzte Teil bringt einen Klang (Ticken der Uhr, Klicken der Augen, Pfeifen des Blasebalgs, Surren, Schritte); dazu sanftes Klicken und Plopp |
 | **Networking** | None |
-| **Content Volume** | MVP (Kapitel 1): 5 Rohstoffe, ~7 Maschinen, Regale mit Aufzug und Rutsche, ~14 Rezepte, 1 Spieluhr mit 4 Bauteil-Plätzen und 1 Lied. Volle Vision: 3 Kapitel, 8 Rohstoffe, ~13 Maschinen, ~30 Rezepte, 3 Lieder |
+| **Content Volume** | MVP (Kapitel 1): 5 Rohstoffe, ~7 Maschinen, Regale mit Aufzug und Rutsche, ~16 Rezepte, 1 Uhr mit 4 Bauteil-Plätzen. Volle Vision: 4 Kapitel, 13 Rohstoffe, ~18 Maschinen, ~40 Rezepte, Automat mit 5 Plätzen |
 | **Procedural Systems** | Keine |
 
 ---
@@ -328,7 +319,7 @@ Die Herausforderung ist die bessere Kiste, gemessen an genau zwei Kennzahlen: Du
 
 ### Design Risks
 - Verschachtelte Kisten könnten unübersichtlich werden.
-- Ohne Bedrohung oder Knappheit muss der Antrieb aus der Spieluhr kommen: Trägt die wachsende Melodie als Belohnung?
+- Ohne Bedrohung oder Knappheit muss der Antrieb aus Uhr und Automat kommen: Trägt das schrittweise Erwachen als Belohnung?
 - Der Rezeptbaum darf nicht zu kleinteilig werden (Säule *Effizienz, die man sieht*): höchstens 3 Zutaten pro Rezept, Zwischenteile mit klarer Stempelform.
 - Wenn eine gelöste Kiste für immer reicht, fehlt eventuell der Anreiz zum Verbessern.
 
@@ -353,23 +344,23 @@ Die Herausforderung ist die bessere Kiste, gemessen an genau zwei Kennzahlen: Du
 ### Open Questions
 - Fühlt sich das Verpacken einer Kiste wie eine Belohnung an? → Prototyp.
 - Wie groß ist das Raster genau (8×8)? Passt eine Messing-Kette (Ofen ×2, Schmelztiegel) hinein? → Prototyp.
-- Wie viele Stimmen hat ein Lied, und klingt eine halbe Melodie schon schön? → Klang-Test im Prototyp.
+- Reicht das Ticken der fertigen Uhr als Belohnung für Kapitel 1, oder braucht jede Stufe schon einen eigenen Klang? → Klang-Test im Prototyp.
 - Welche Engine? → `/setup-engine`.
-- Mittlere Stufe endet mit Kapitel 2 (Uhrwerk-Spieluhr mit Glaskuppel) als eigenem, fertigem Abschluss.
+- Mittlere Stufe endet mit Kapitel 2 (der Kopf: der Automat öffnet die Augen) als eigenem, fertigem Abschluss.
 
 ---
 
 ## MVP Definition
 
-**Core hypothesis**: Kisten bauen, verpacken und als Bausteine wiederverwenden, um eine Spieluhr Stück für Stück zum Klingen zu bringen, macht in Sitzungen von 30+ Minuten Spaß.
+**Core hypothesis**: Kisten bauen, verpacken und als Bausteine wiederverwenden, um eine Uhr Stück für Stück zum Ticken zu bringen, macht in Sitzungen von 30+ Minuten Spaß.
 
 **Required for MVP**:
-1. Werkbank als Hub mit der Kurbel-Spieluhr in der Mitte; Kiste anlegen, betreten, verlassen
-2. Festes 8×8-Raster mit ~7 Maschinen (Ofen, Schmelztiegel, Säge, Drehbank, Presse, Kammschneider, Montage) und Förderbändern
+1. Werkbank als Hub mit der offenen Uhr in der Mitte und dem leeren Montagegestell daneben; Kiste anlegen, betreten, verlassen
+2. Festes 8×8-Raster mit ~7 Maschinen (Ofen, Schmelztiegel, Säge, Drehbank, Presse, Federwickler, Montage) und Förderbändern
 3. 5 Rohstoffe in drei Stufen (Holz und Eisenerz, dann Kohle, dann Kupfer- und Zinkerz), Stahl und Messing als Legierungen, ~16 Rezepte; Auftragsbuch mit Stückzahlen je Stufe
 4. Kiste als Block mit Ein- und Ausgängen; Vorlagen mit Exemplaren
 5. Anzeige von Durchsatz und belegten Feldern
-6. Spieluhr mit 4 Bauteil-Plätzen (Gehäuse, Walze, Tonkamm, Kurbel); jedes eingesetzte Bauteil schaltet eine Stimme der Melodie zu
+6. Uhr mit 4 Bauteil-Plätzen (Gehäuse, Feder, Zifferblatt, Uhrwerk); sitzt das Uhrwerk, tickt die Uhr und wandert als Herz ins Montagegestell
 7. Eine Verschachtelungsebene; Speichern und Laden
 8. Regale mit einer zweiten Bauebene auf der Werkbank, Aufzug nach oben und Rutsche nach unten
 9. Bauen kostet Material aus dem Lager (Bänder wenig Holz, Maschinen und Kisten-Kopien mehr); Abreißen erstattet alles
@@ -384,9 +375,9 @@ Die Herausforderung ist die bessere Kiste, gemessen an genau zwei Kennzahlen: Du
 
 | Tier | Content | Features | Timeline |
 | ---- | ---- | ---- | ---- |
-| **MVP** (Kapitel 1: Kurbel-Spieluhr) | 5 Rohstoffe, ~7 Maschinen, ~14 Rezepte, 1 Lied | Kernschleife, eine Verschachtelungsebene, Vorlagen, Speichern | 3–5 Monate Teilzeit |
-| **Mittlere Stufe** (Fallback bei Zeitmangel; Kapitel 2: Uhrwerk-Spieluhr mit Glaskuppel) | 6 Rohstoffe, ~22 Rezepte, 2 Lieder | 2 Verschachtelungsebenen, größere Kisten freischaltbar, Sound, Tutorial, Steam-Build | +6–9 Monate |
-| **Full Vision** (Kapitel 3: Die Tänzerin) | 8 Rohstoffe, ~30 Rezepte, 3 Lieder, Porzellan-Tänzerin dreht sich | Unbegrenzte Verschachtelung, Baupläne teilen (Datei), Feinschliff | 1,5–2,5 Jahre gesamt, solo |
+| **MVP** (Kapitel 1: Die Uhr) | 5 Rohstoffe, ~7 Maschinen, ~16 Rezepte, 1 Uhr | Kernschleife, eine Verschachtelungsebene, Vorlagen, Speichern | 3–5 Monate Teilzeit |
+| **Mittlere Stufe** (Fallback bei Zeitmangel; Kapitel 2: Der Kopf) | 8 Rohstoffe, ~24 Rezepte, Uhr + Kopf | 2 Verschachtelungsebenen, größere Kisten freischaltbar, Sound, Tutorial, Steam-Build | +6–9 Monate |
+| **Full Vision** (Kapitel 3 und 4: Rumpf, Arme, Beine, Erwachen) | 13 Rohstoffe, ~40 Rezepte, der Automat steht auf | Unbegrenzte Verschachtelung, Baupläne teilen (Datei), Feinschliff | 1,5–2,5 Jahre gesamt, solo |
 
 ---
 
