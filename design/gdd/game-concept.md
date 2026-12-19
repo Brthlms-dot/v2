@@ -93,7 +93,7 @@ Die Werkbank wird nicht breiter, sondern höher (Säule *Klein bleibt klein*).
   - Ob es später ein Senkrechtband für mehrere Ebenen gibt, ist offen.
 - **Kamera:** Baut man unten, werden die Ebenen darüber halb durchsichtig.
 - **Abgrenzung zu Kisten:** Kisten packen eine fertige Kette zu einer neuen Maschine zusammen; Regale geben mehr Platz zum Bauen.
-- **Zeitpunkt:** noch offen, Vorschlag ab Kapitel 2 als Freischaltung (Kapitel 1 bleibt bei einer Ebene).
+- **Zeitpunkt:** schon im ersten Spiel (Kapitel 1, MVP), Niklas' Entscheidung am 2026-12-19. Regale werden im Lauf von Kapitel 1 freigeschaltet, damit die ersten Aufträge auf einer Ebene bleiben.
 
 ---
 
@@ -266,7 +266,7 @@ Die Herausforderung ist die bessere Kiste, gemessen an genau zwei Kennzahlen: Du
 | **Art Pipeline Complexity** | Medium (einfache 3D-Modelle aus Sculta, dazu Holz-, Metall- und Filztexturen in Unreal) |
 | **Audio Needs** | Moderate: die Spieluhr-Melodie ist Belohnung und Fortschrittsanzeige (Stimmen werden je Bauteil zugeschaltet); dazu sanftes Klicken und Plopp |
 | **Networking** | None |
-| **Content Volume** | MVP (Kapitel 1): 5 Rohstoffe, ~7 Maschinen, ~14 Rezepte, 1 Spieluhr mit 4 Bauteil-Plätzen und 1 Lied. Volle Vision: 3 Kapitel, 8 Rohstoffe, ~13 Maschinen, ~30 Rezepte, 3 Lieder |
+| **Content Volume** | MVP (Kapitel 1): 5 Rohstoffe, ~7 Maschinen, Regale mit Aufzug und Rutsche, ~14 Rezepte, 1 Spieluhr mit 4 Bauteil-Plätzen und 1 Lied. Volle Vision: 3 Kapitel, 8 Rohstoffe, ~13 Maschinen, ~30 Rezepte, 3 Lieder |
 | **Procedural Systems** | Keine |
 
 ---
@@ -295,6 +295,7 @@ Die Herausforderung ist die bessere Kiste, gemessen an genau zwei Kennzahlen: Du
 - PR-SCOPE: **OPTIMISTIC**. Der Producer schätzt das MVP auf 6–10 Monate Teilzeit (inkl. Engine-Einarbeitung), gesamt 12–20 Monate für die mittlere Stufe und 2,5–4 Jahre für die volle Vision. Niklas hat entschieden, die eigenen Schätzungen unten zu behalten; diese Abweichung ist das größte Zeitrisiko.
 - Ohne Frist ist Motivation das Hauptrisiko, vor allem beim Übergang vom MVP zur mittleren Stufe (Inhalte, Tutorial, Steam).
 - Erstes Spiel: Engine-Einarbeitung ist nicht eingerechnet.
+- 2026-12-19: Unreal Engine 5 (steile Lernkurve), 3D statt 2D und Regal-Ebenen im MVP vergrößern das MVP gegenüber der ursprünglichen Schätzung deutlich. Niklas hat das so entschieden; die MVP-Dauer ist damit eher am oberen Ende oder darüber.
 
 ### Open Questions
 - Fühlt sich das Verpacken einer Kiste wie eine Belohnung an? → Prototyp.
@@ -317,6 +318,7 @@ Die Herausforderung ist die bessere Kiste, gemessen an genau zwei Kennzahlen: Du
 5. Anzeige von Durchsatz und belegten Feldern
 6. Spieluhr mit 4 Bauteil-Plätzen (Gehäuse, Walze, Tonkamm, Kurbel); jedes eingesetzte Bauteil schaltet eine Stimme der Melodie zu
 7. Eine Verschachtelungsebene; Speichern und Laden
+8. Regale mit einer zweiten Bauebene auf der Werkbank, Aufzug nach oben und Rutsche nach unten
 
 **Explicitly NOT in MVP** (defer to later):
 - Mehr als eine Verschachtelungsebene
