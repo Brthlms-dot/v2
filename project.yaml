@@ -33,3 +33,32 @@ project:
 modes:
   rigor: full
   automation: guided
+
+engine:
+  name: "Unreal"
+  version: "5.9"
+  language: "C++"
+  rendering: "Lumen + Nanite (deferred)"
+  physics: "Chaos"
+  path: "C:/Program Files/Epic Games/UE_5.9"   # TODO: default Epic launcher folder on Windows; confirm on Niklas' PC
+
+specialists:
+  code: "unreal-specialist"
+  shader: "unreal-specialist"
+  ui: "ue-umg-specialist"
+  additional: ["ue-gas-specialist", "ue-blueprint-specialist", "ue-replication-specialist"]
+
+naming:
+  classes: PascalCase
+  variables: PascalCase
+  constants: SCREAMING_SNAKE   # unverified for Unreal (no constant in docs/engine-reference/unreal/)
+  signals: PascalCase On<Event>
+  files: PascalCase
+  scenes: PascalCase
+
+commands:
+  # TODO: confirm these for your UE version and project — adjust via /project-settings
+  build: '"C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/DotNET/AutomationTool/AutomationTool.exe" BuildCookRun -project="$(pwd -W 2>/dev/null || pwd)/Kistenwerk.uproject" -platform=Win64 -build -cook'
+  test: '"C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor-Cmd.exe" "$(pwd -W 2>/dev/null || pwd)/Kistenwerk.uproject" -ExecCmds="Automation RunTests Kistenwerk.; Quit" -unattended -nullrhi -stdout -FullStdOutLogOutput'
+  run: '"C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor.exe" "$(pwd -W 2>/dev/null || pwd)/Kistenwerk.uproject" -game -windowed -ResX=1280 -ResY=720'
+  smoke: '"C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor-Cmd.exe" "$(pwd -W 2>/dev/null || pwd)/Kistenwerk.uproject" -game -nullrhi -unattended -stdout -ExecCmds="Quit"'

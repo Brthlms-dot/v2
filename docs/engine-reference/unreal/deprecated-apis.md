@@ -204,3 +204,15 @@ UNiagaraComponent* NiagaraComp = CreateDefaultSubobject<UNiagaraComponent>(TEXT(
 - 5.8 engine headers, read from a UE 5.8.1 install on 2026-10-17: `Engine/Source/Runtime/Core/Public/Logging/LogMacros.h` (`UE_LOGF`); `Engine/Source/Runtime/Core/Public/HAL/Platform.h` (`UE_PLATFORM_*`); `Engine/Source/Programs/UnrealBuildTool/System/CppCompileEnvironment.cs`; `Engine/Plugins/Experimental/RawInput/RawInput.uplugin` and `Engine/Plugins/GameInputWindows/GameInputWindows.uplugin`; `Engine/Plugins/Runtime/GameplayAbilities/Source/GameplayAbilities/Public/ActiveGameplayEffectHandle.h` and `.../Public/Abilities/GameplayAbility.h`; `Engine/Source/Runtime/Engine/Classes/Animation/SmartName.h`
 - https://docs.unrealengine.com/5.7/en-US/deprecated-and-removed-features/
 - https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-7-release-notes
+
+
+## 5.8 → 5.9
+
+**Last verified:** 2026-12-19, from https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes (first 100,000 characters).
+
+| Deprecated | Use instead |
+|-----------|-------------|
+| Old bulk data loading APIs (Core) | The new APIs that report errors (names NOT SOURCEABLE from the release notes) |
+| Unused type argument of `UE_OPS_NAMESPACE_VISIBLE` | Omit the argument |
+| Mutable Anim Slot on the Skeletal Mesh node | NOT SOURCEABLE — replacement not stated |
+| Mutable Int parameter functions (removed) | Enum parameter type |

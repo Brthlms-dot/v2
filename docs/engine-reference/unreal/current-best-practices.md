@@ -409,3 +409,12 @@ UE_VLOG_LOCATION(this, LogTemp, Log, TargetLocation, 50.f, FColor::Green, TEXT("
 - Object pooling calls — `Engine/Source/Runtime/Engine/Classes/GameFramework/Actor.h` (UE 5.8.1: `SetActorHiddenInGame`, `SetActorEnableCollision`, `SetActorTickEnabled`, `IsHidden`; no `IsActive`/`SetActive`) and `Engine/Source/Runtime/Engine/Classes/Components/ActorComponent.h` (`UActorComponent::SetActive`/`IsActive`); `AActor` API, UE 5.8: https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Runtime/Engine/AActor?application_version=5.8
 - https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-7-release-notes
 - Object pooling container (`UPROPERTY() TArray<TObjectPtr<AActor>>`) — *Unreal Object Handling* (a UPROPERTY reference keeps an object alive "whether it's a simple Object pointer or an Unreal Engine container class"; a raw pointer "will not be automatically nulled, nor will it prevent garbage collection"): https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-object-handling-in-unreal-engine?application_version=5.7 ; *Object Pointers* ("TObjectPtr is only garbage collection safe if it is marked as a UPROPERTY"; use it in place of raw pointers): https://dev.epicgames.com/documentation/en-us/unreal-engine/object-pointers-in-unreal-engine?application_version=5.7
+
+
+## 5.8 → 5.9
+
+**Last verified:** 2026-12-19, from https://forums.unrealengine.com/t/unreal-engine-5-9-released/2880274 and https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes.
+
+- Install Visual Studio 2022 17.14+ (or VS 2026, recommended) with the C++ game development workload before opening a C++ project in 5.9.
+- Editor scripting: the 5.9 Python API covers more of the editor (audio, MetaSounds, physics, Niagara); prefer it for editor automation.
+- AI agents: Unreal MCP (Experimental) and Unreal Assistant connect external coding agents to the editor. Experimental: do not build workflows that depend on them.

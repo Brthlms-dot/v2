@@ -2,11 +2,11 @@
 
 | Field | Value |
 |-------|-------|
-| **Engine Version** | Unreal Engine 5.8 |
-| **Installed at pin time** | NOT DETERMINED — `/setup-engine` §3 probes the installed editor and records the result here. |
-| **Release Date** | June 2026 (5.8.0); latest hotfix 5.8.3, September 2026 |
-| **Project Pinned** | 2026-10-17 |
-| **Last Docs Verified** | 2026-10-18 (Iris status in `modules/networking.md`, MegaLights in `modules/rendering.md`); 2026-10-17 (release timeline, 5.8 release notes, and the 5.8 changes recorded in this directory); 2026-02-13 (rest of directory, written against 5.7) |
+| **Engine Version** | Unreal Engine 5.9 |
+| **Installed at pin time** | NOT DETERMINED — the editor runs on the developer's Windows PC, not in the cloud session that pinned it (2026-12-19). |
+| **Release Date** | December 10, 2026 (5.9.0, https://forums.unrealengine.com/t/unreal-engine-5-9-released/2880274) |
+| **Project Pinned** | 2026-12-19 |
+| **Last Docs Verified** | 2026-12-19 (5.9 release announcement and release notes, first 100k characters: toolchain, deprecations); 2026-10-18 (Iris status in `modules/networking.md`, MegaLights in `modules/rendering.md`); 2026-10-17 (release timeline, 5.8 release notes, and the 5.8 changes recorded in this directory); 2026-02-13 (rest of directory, written against 5.7) |
 | **LLM Knowledge Cutoff** | May 2025 |
 
 ## Knowledge Gap Warning
@@ -14,7 +14,7 @@
 May 2025 is a floor for every model the studio runs on: a newer model may know more, but check this folder first.
 
 The LLM's training data likely covers Unreal Engine up to ~5.3. Versions 5.4
-through 5.8 introduced significant changes that the model does NOT know about
+through 5.9 introduced significant changes that the model does NOT know about
 (5.4 and 5.5 predate the cutoff but are not reliably covered). Always
 cross-reference this directory before suggesting Unreal API calls.
 
@@ -33,6 +33,7 @@ version-qualified claim** — `NOT DETERMINED` means the gap is unknown, not abs
 |---------|---------|------------|-----------|
 | 5.6 | Jun 2025 | MEDIUM | Large open worlds at 60 Hz (Hardware Ray Tracing Lumen performance, Fast Geometry Streaming plugin, Experimental), MetaHuman Creator in the engine, in-editor animation and rigging tools |
 | 5.7 | Nov 2025 | HIGH | PCG production-ready, Substrate production-ready (on by default for new projects), MegaLights Beta, in-editor AI Assistant (Experimental) |
+| 5.9 | Dec 2026 | HIGH | Expanded editor Python APIs, Unreal MCP and Unreal Assistant for AI coding agents, Web export (Experimental, source build + C++ project), Gaussian Splats (Experimental), Lore version control (Experimental); minimum VS 2022 17.14, recommended VS 2026 |
 | 5.8 | Jun 2026 | HIGH | MegaLights production-ready, Iris replication production-ready, Mesh Terrain (Experimental), Lumen Lite (Beta), Enhanced Input and Common UI unified, MCP Server plugin (Experimental), C++20 minimum, WASAPI default audio backend on Windows, multi-pass deferred default on mobile |
 
 ## Unreal Engine 5 Releases Before the Cutoff

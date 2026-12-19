@@ -196,3 +196,16 @@ When upgrading from UE 5.3 to UE 5.8:
 - Substrate Beta in 5.5, MegaLights Beta in 5.7: https://forums.unrealengine.com/t/unreal-engine-5-5-released/2117936 , https://forums.unrealengine.com/t/unreal-engine-5-7-released/2673913
 - https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-7-release-notes
 - https://dev.epicgames.com/documentation/en-us/unreal-engine/upgrading-projects-to-newer-versions-of-unreal-engine
+
+
+## 5.8 → 5.9
+
+**Last verified:** 2026-12-19. Sources: https://forums.unrealengine.com/t/unreal-engine-5-9-released/2880274 (announcement, lists no breaking changes) and https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes (release notes; only the first 100,000 of ~120,000 characters were read, so later sections may hold more).
+
+- **Toolchain (Core):** "Updated minimum supported Visual Studio 2022 version to 17.14." Recommended Visual Studio 2026; MSVC minimum 14.38, recommended 14.50; Windows SDK minimum 10.0.22621.0, default 10.0.26100.0; .NET 10.0 for VS 2026.
+- **`TEnumAsByte`** is now "constrained to unscoped enums": use it only with old-style `enum`, use `enum class : uint8` directly otherwise.
+- **SavePackage:** the default error handler changed from `GError` to `GWarn` (failed saves warn instead of erroring).
+- **Logging:** engine `UE_LOG` calls were switched to `UE_LOGF`. NOT SOURCEABLE — whether `UE_LOG` is deprecated for game code, not stated at https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes.
+- **Python:** upgraded to 3.13.17; "Retired 3.11 Python and packages."
+- **Mutable:** MutablePopulation plugin removed; Int parameter type renamed to Enum.
+- C++ standard for 5.9: NOT SOURCEABLE — not stated at https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes (5.8 made C++20 the minimum, see above).
