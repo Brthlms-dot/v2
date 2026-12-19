@@ -47,34 +47,49 @@ Struktur (in Niklas' Worten): Eine Werkbank dient als Hub, an der man Kisten ers
 ### Die Spieluhr auf der Werkbank
 Mitten auf der Werkbank steht das offene Gehäuse der aktuellen Spieluhr. Es ersetzt den Auftragskorb: Es hat **Bauteil-Plätze** (z. B. Walze, Tonkamm, Uhrwerk), jeder mit einem Bedarf („1 Walze“, „12 Messingzahnräder“). Ist ein Platz voll, wird das Bauteil sichtbar eingesetzt und **die Melodie bekommt eine Stimme dazu**: zuerst ein paar einzelne Töne, dann die Melodie, dann Begleitung, am Ende dreht sich die Figur. Eine fertige Spieluhr spielt ihr ganzes Lied, wandert ins Regal und das nächste Kapitel beginnt.
 
-### Rohstoffe (Quellen an der Werkbank, je Kapitel mehr)
-| Rohstoff | Stempel-Form | ab Kapitel |
+### Klein anfangen: Stufen in Kapitel 1 (Niklas' Idee, 2026-12-19)
+
+Niklas: „Was wenn man am Anfang nur Holz und Eisen hat und kleine Sachen macht (Zahnräder, Bolzen, etc.) und man muss eine gewisse Anzahl anfertigen um die nächste Stufe freizuschalten“.
+
+Kapitel 1 ist in **drei Stufen** geteilt. Jede Stufe hat ein **Auftragsbuch** mit Stückzahlen (Werte vorläufig, folgen im Balancing). Sind alle Stückzahlen abgeliefert, schaltet die nächste Stufe neue Rohstoffe, Maschinen und Rezepte frei, und es gibt ein Bauteil für die Spieluhr. So klingt schon früh der erste Ton.
+
+| Stufe | Neue Rohstoffe | Neue Maschinen | Auftragsbuch (vorläufig) | Belohnung für die Spieluhr |
+| ---- | ---- | ---- | ---- | ---- |
+| 1 Lehrling | Holz, Eisenerz | Säge, Ofen, Drehbank, Presse | 30 Bretter, 20 Bolzen, 10 Eisenzahnräder | **Gehäuse** (erste Stimme: Takt) |
+| 2 Geselle | Kohle | Schmelztiegel, Kammschneider, Montage | 15 Stahl, 10 Stahlstifte, 2 Kurbeln, 1 Tonkamm | **Kurbel** und **Tonkamm** (erste Töne) |
+| 3 Meister | Kupfererz, Zinkerz | (Schmelztiegel kann jetzt Messing) | 20 Messing, 10 Messingstifte, 1 Walze | **Walze** (die Melodie) |
+
+- **Treibstoff von Anfang an:** In Stufe 1 heizt der Ofen mit Holz. Ab Stufe 2 gibt es Kohle, die viel länger brennt. Der Treibstoff-Wechsel ist die erste spürbare Verbesserung.
+- **Was abgeliefert wird, ist weg.** Darum lohnt es sich, Ketten zu bauen, die dauerhaft laufen, statt einmal von Hand zu sammeln. Das Material für neue Maschinen (siehe *Bauen kostet Material*) kommt aus denselben Ketten ins Lager.
+- **Kapitel 2 und 3** bringen weitere Stufen mit eigenen Auftragsbüchern nach demselben Muster.
+
+### Rohstoffe (Quellen an der Werkbank, freigeschaltet nach Stufe)
+| Rohstoff | Form | ab |
 | ---- | ---- | ---- |
-| Kupfererz | orangebraunes Vieleck | 1 |
-| Zinkerz | hellgraues Sechseck | 1 |
-| Eisenerz | blaues Quadrat | 1 |
-| Kohle | schwarzes Dreieck (Treibstoff) | 1 |
-| Holz | grüner Stamm mit Jahresringen | 1 |
-| Sand | ockerfarbene Düne | 2 |
-| Ton | rotbraun-gedeckter Klumpen (kein Signalrot) | 3 |
-| Wolle | weiße Wolke | 3 |
+| Holz | Stamm mit Jahresringen (auch Treibstoff) | Kapitel 1, Stufe 1 |
+| Eisenerz | blauer, kantiger Brocken | Kapitel 1, Stufe 1 |
+| Kohle | schwarzer, facettierter Brocken (Treibstoff) | Kapitel 1, Stufe 2 |
+| Kupfererz | orangebrauner Brocken | Kapitel 1, Stufe 3 |
+| Zinkerz | hellgrauer Brocken | Kapitel 1, Stufe 3 |
+| Sand | ockerfarbener Haufen | Kapitel 2 |
+| Ton | rotbraun-gedeckter Klumpen (kein Signalrot) | Kapitel 3 |
+| Wolle | weißes Knäuel | Kapitel 3 |
 
 ### Rezeptbaum (Materialien werden kombiniert)
-- **Ofen** (+ Kohle): Kupfererz → Kupfer · Zinkerz → Zink · Eisenerz → Eisen
-- **Schmelztiegel** (+ Kohle): Kupfer + Zink → **Messing** · Eisen + Kohle → **Stahl**
+- **Ofen** (+ Holz oder Kohle als Treibstoff): Eisenerz → Eisenbarren · Kupfererz → Kupfer · Zinkerz → Zink
 - **Säge**: Holz → Brett
-- **Drehbank**: Brett → Holzachse · Messing → Messingstift
-- **Presse**: Messing → Messingzahnrad · Stahl → Stahlblech
-- **Federwickler**: Stahlblech → Feder
+- **Drehbank**: Brett → Holzachse · Eisenbarren → **Bolzen** · Stahl → Stahlstift · Messing → Messingstift
+- **Presse**: Eisenbarren → **Eisenzahnrad** · Stahl → Stahlblech · Messing → Messingzahnrad
+- **Schmelztiegel** (+ Kohle): Eisenbarren + Kohle → **Stahl** (Stufe 2) · Kupfer + Zink → **Messing** (Stufe 3)
 - **Kammschneider**: Stahlblech → **Tonkamm**
-- **Montage** (2–3 Zutaten): Messingzahnrad + Feder + Holzachse → **Uhrwerk** · Messing + Messingstift → **Walze** · Bretter + Messingstift → **Gehäuse** · Holzachse + Messing → **Kurbel**
-- Kapitel 2: **Glasofen** (+ Kohle): Sand → Glas · **Glasbläser**: Glas → **Glaskuppel**
+- **Montage** (2–3 Zutaten): Bretter + Bolzen → **Gehäuse** · Holzachse + Stahlstift → **Kurbel** · Messing + Messingstift → **Walze**
+- Kapitel 2: **Federwickler**: Stahlblech → Feder · **Montage**: Messingzahnrad + Feder + Holzachse → **Uhrwerk** · **Glasofen** (+ Kohle): Sand → Glas · **Glasbläser**: Glas → **Glaskuppel**
 - Kapitel 3: **Spinnrad**: Wolle → Garn · **Webstuhl**: Garn → **Samt** · **Töpferscheibe**: Ton → Rohling · **Brennofen** (+ Kohle): Rohling + Glas → **Porzellanfigur**
 
-Kein Endteil entsteht aus nur einem Material: Das Uhrwerk braucht Messing, Stahl und Holz, die Walze zwei Messing-Zwischenstufen. Genau diese Unterketten wandern in Kisten („Messing-Kiste“, „Feder-Kiste“) und werden später in größeren Kisten verschachtelt („Uhrwerk-Kiste“ enthält Zahnrad-Kiste und Feder-Kiste).
+Kein Spieluhr-Teil entsteht aus nur einem Material: Das Gehäuse braucht Holz und Eisen, die Kurbel Holz und Stahl, die Walze zwei Messing-Zwischenstufen, das Uhrwerk (Kapitel 2) Messing, Stahl und Holz. Genau diese Unterketten wandern in Kisten („Messing-Kiste“, „Feder-Kiste“) und werden später in größeren Kisten verschachtelt („Uhrwerk-Kiste“ enthält Zahnrad-Kiste und Feder-Kiste).
 
 ### Kapitel (je eine Spieluhr, je ein Lied)
-1. **Die Kurbel-Spieluhr:** Gehäuse, Walze, Tonkamm, Kurbel. Kupfer, Zink, Eisen, Kohle, Holz. Man dreht selbst: die Melodie spielt, solange man kurbelt.
+1. **Die Kurbel-Spieluhr:** Gehäuse, Kurbel, Tonkamm, Walze, freigeschaltet in drei Stufen (Lehrling, Geselle, Meister). Holz und Eisen zuerst, dann Kohle, dann Kupfer und Zink. Man dreht selbst: die Melodie spielt, solange man kurbelt.
 2. **Die Uhrwerk-Spieluhr mit Glaskuppel:** + Uhrwerk (Feder, Zahnräder), Glaskuppel. Neu: Sand, Glas. Die Uhr spielt von allein. Kisten in Kisten (Ebene 2).
 3. **Die Tänzerin:** + Porzellanfigur, Samtfutter, drehender Sockel. Neu: Ton, Wolle. Die Figur dreht sich zur Melodie.
 
@@ -328,7 +343,7 @@ Die Herausforderung ist die bessere Kiste, gemessen an genau zwei Kennzahlen: Du
 **Required for MVP**:
 1. Werkbank als Hub mit der Kurbel-Spieluhr in der Mitte; Kiste anlegen, betreten, verlassen
 2. Festes 8×8-Raster mit ~7 Maschinen (Ofen, Schmelztiegel, Säge, Drehbank, Presse, Kammschneider, Montage) und Förderbändern
-3. 5 Rohstoffe (Kupfererz, Zinkerz, Eisenerz, Kohle, Holz), Messing und Stahl als Legierungen, ~14 Rezepte
+3. 5 Rohstoffe in drei Stufen (Holz und Eisenerz, dann Kohle, dann Kupfer- und Zinkerz), Stahl und Messing als Legierungen, ~16 Rezepte; Auftragsbuch mit Stückzahlen je Stufe
 4. Kiste als Block mit Ein- und Ausgängen; Vorlagen mit Exemplaren
 5. Anzeige von Durchsatz und belegten Feldern
 6. Spieluhr mit 4 Bauteil-Plätzen (Gehäuse, Walze, Tonkamm, Kurbel); jedes eingesetzte Bauteil schaltet eine Stimme der Melodie zu
