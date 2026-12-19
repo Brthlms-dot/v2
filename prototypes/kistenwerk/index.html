@@ -301,11 +301,11 @@ function update(e, g, inst, dt) {
   if (e.anim > 0) e.anim = Math.max(0, e.anim - dt);
   switch (e.kind) {
     case 'source':
-      e.acc = Math.min(e.acc + dt, tune.source_interval);
-      if (e.acc >= tune.source_interval && push(g, e, e.dir, e.res, inst)) e.acc = 0;
+      e.acc = Math.min(e.acc + dt, srcInterval());
+      if (e.acc >= srcInterval() && push(g, e, e.dir, e.res, inst)) e.acc = 0;
       break;
     case 'belt': {
-      const sp = tune.belt_speed * dt;
+      const sp = beltSpeed() * dt;
       for (let i = 0; i < e.items.length; i++) {
         const max = i === 0 ? 1 : e.items[i - 1].p - tune.item_spacing;
         e.items[i].p = Math.max(e.items[i].p, Math.min(e.items[i].p + sp, max));
@@ -329,7 +329,7 @@ function update(e, g, inst, dt) {
         if (e.prog >= 1) {
           e.prog = 0;
           for (const t in def.in) e.inb[t] -= def.in[t];
-          if (def.fuel) { if (e.fuelLeft <= 0) { e.fuel--; e.fuelLeft = tune.fuel_burns; } e.fuelLeft--; }
+          if (def.fuel) { if (e.fuelLeft <= 0) { e.fuel--; e.fuelLeft = fuelBurns(); } e.fuelLeft--; }
           e.outb.push(def.out);
         }
       }
@@ -357,6 +357,29 @@ function update(e, g, inst, dt) {
     }
   }
 }
+// ---- Verbesserungen ----------------------------------------------------------------------
+const UPGRADES = [
+  { id: 'belt', key: 'KeyU', name: 'Schnellere Bänder', what: lv => `${beltSpeed(lv).toFixed(1)} Felder/s` },
+  { id: 'source', key: 'KeyI', name: 'Ergiebigere Quellen', what: lv => `${(60 / srcInterval(lv)).toFixed(0)} Stück/min` },
+  { id: 'fuel', key: 'KeyO', name: 'Besserer Treibstoff', what: lv => `${fuelBurns(lv)} Barren pro Kohle` },
+];
+function upLv(id, lv) { return lv === undefined ? (state ? state.up[id] : 0) : lv; }
+function beltSpeed(lv) { return tune.belt_speed * (1 + tune.up_belt * upLv('belt', lv)); }
+function srcInterval(lv) { return tune.source_interval / (1 + tune.up_source * upLv('source', lv)); }
+function fuelBurns(lv) { return tune.fuel_burns + tune.up_fuel * upLv('fuel', lv); }
+function upCost(id) { return tune.up_cost_base * (state.up[id] + 1); }
+function buyUpgrade(id) {
+  const u = UPGRADES.find(x => x.id === id);
+  if (state.up[id] >= tune.up_levels) { state.toast = { text: `${u.name}: schon ganz ausgebaut`, t: 1.6 }; sfx.nope(); return; }
+  const c = upCost(id);
+  if (state.marks < c) { state.toast = { text: `Brauchst ${c} Marken – Aufträge bringen welche`, t: 1.8 }; sfx.nope(); return; }
+  state.marks -= c; state.up[id]++;
+  state.toast = { text: `${u.name}: Stufe ${state.up[id]}`, t: 1.6 }; sfx.order();
+  events.push({ type: 'upgrade', id, lv: state.up[id] });
+}
+function upRows() { return UPGRADES.map((u, i) => ({ u, x: MENU.x + 690, y: MENU.y + 88 + i * 112, w: 446, h: 100 })); }
+function upRowAt(p) { return upRows().find(r => p.x >= r.x && p.x < r.x + r.w && p.y >= r.y && p.y < r.y + r.h); }
+
 function deliver(type) {
   const o = ORDERS[state.order];
   state.stock[type] = (state.stock[type] || 0) + 1;
@@ -366,6 +389,8 @@ function deliver(type) {
     const took = state.t - state.orderStart;
     state.orderLog.push({ item: o.item, n: tune[o.n], took });
     o.unlock.forEach(u => { state.unlocked.add(u); autoSlot(u); });
+    state.marks += tune.marks_per_order;
+    if (tune.marks_per_order) state.toast = { text: `+${tune.marks_per_order} Marken – B: Verbesserungen kaufen`, t: 3 };
     state.stampFx = { text: o.say, t: 2.2 };
     events.push({ type: 'order', i: state.order, took });
     sfx.order();
@@ -525,6 +550,7 @@ function reset() {
     undo: [], dragging: null, toast: null, stampFx: null, popFx: null, basketPulse: 0,
     finished: false, pendingResults: 0, stats: { boxes: 0, copies: 0 },
     hotbar: ['belt', 'ofen', 'verteiler', 'newbox', 'remove', null, null, null, null], menu: false, menuDrag: null, menuPick: null,
+    marks: 0, up: { belt: 0, source: 0, fuel: 0 },
   };
   state.wb = makeWorkbench();
 }
@@ -644,8 +670,9 @@ function handleInput() {
     if (ev.t === 'down' && ev.x >= MENU_BTN.x && ev.x < MENU_BTN.x + MENU_BTN.w && ev.y >= MENU_BTN.y && ev.y < MENU_BTN.y + MENU_BTN.h) { toggleMenu(); continue; }
     if (state.menu) {
       if (ev.t !== 'down') continue;
-      const card = menuCardAt(ev), si = slotAt(ev);
+      const card = menuCardAt(ev), si = slotAt(ev), ur = upRowAt(ev);
       if (card) { state.menuDrag = { id: card.id }; continue; }
+      if (ur) { buyUpgrade(ur.u.id); continue; }
       if (si >= 0) { if (state.menuPick) { putInSlot(state.menuPick, si); state.menuPick = null; } continue; }
       if (ev.x < MENU.x || ev.x > MENU.x + MENU.w || ev.y < MENU.y || ev.y > MENU.y + MENU.h) toggleMenu();
       continue;
@@ -662,7 +689,7 @@ function handleInput() {
     if (c) act(c);
   }
   // keyboard
-  if (state.menu) { if (pressed('KeyB') || pressed('Tab')) toggleMenu(); state.hover = null; return; }
+  if (state.menu) { for (const u of UPGRADES) if (pressed(u.key)) buyUpgrade(u.id); if (pressed('KeyB') || pressed('Tab')) toggleMenu(); state.hover = null; return; }
   const v = curView(), cur = state.cursor;
   const mv = (dx, dy) => { cur.x = Math.max(0, Math.min(v.w - 1, cur.x + dx)); cur.y = Math.max(0, Math.min(v.h - 1, cur.y + dy)); state.lastInput = 'key'; };
   if (pressed('ArrowRight')) mv(1, 0); if (pressed('ArrowLeft')) mv(-1, 0);
@@ -919,7 +946,7 @@ function drawBelt(e, cx, cy, cs, t) {
   ctx.save(); ctx.translate(cx, cy); ctx.rotate(e.dir * Math.PI / 2);
   ctx.fillStyle = '#b8935c'; ctx.fillRect(-h, -h * 0.62, cs, h * 1.24);
   ctx.save(); ctx.beginPath(); ctx.rect(-h, -h * 0.62, cs, h * 1.24); ctx.clip();
-  const off = (e.status === 'jam' ? 0 : t * tune.belt_speed * cs) % 8;
+  const off = (e.status === 'jam' ? 0 : t * (state ? beltSpeed() : tune.belt_speed) * cs) % 8;
   ctx.strokeStyle = 'rgba(90,60,30,0.45)'; ctx.lineWidth = 2;
   for (let x = -h - 8 + off; x < h + 8; x += 8) { ctx.beginPath(); ctx.moveTo(x, -h * 0.62); ctx.lineTo(x, h * 0.62); ctx.stroke(); }
   ctx.restore();
@@ -1065,7 +1092,8 @@ function drawTopBar() {
   }
   { const b = MENU_BTN; rr(b.x, b.y, b.w, b.h, 6); ctx.fillStyle = state.menu ? '#f7efd9' : P.cream; ctx.fill(); ctx.strokeStyle = state.menu ? P.ok : P.cardEdge; ctx.lineWidth = state.menu ? 3 : 1.5; ctx.stroke();
     for (let i = 0; i < 3; i++) ctx.fillRect(b.x + 14, b.y + 12 + i * 6, 18, 2.5);
-    text('Bauteile (B)', b.x + 90, b.y + b.h / 2, 16, P.ink, 'center', 'bold'); }
+    text('Bauteile (B)', b.x + 90, b.y + b.h / 2, 16, P.ink, 'center', 'bold');
+    if (state.marks > 0) { ctx.beginPath(); ctx.arc(b.x + b.w - 2, b.y + 4, 13, 0, Math.PI * 2); ctx.fillStyle = P.ok; ctx.fill(); text(String(state.marks), b.x + b.w - 2, b.y + 5, 14, '#fff', 'center', 'bold'); } }
   text('P: Pause  M: Ton', W - 20, 32, 13, '#4a3020', 'right');
 }
 function hint() {
@@ -1225,6 +1253,23 @@ function drawMenu() {
     ctx.globalAlpha = locked ? 0.4 : 1; drawToolIcon(id, c.x + c.w / 2, c.y + 46, 60, t); ctx.globalAlpha = 1;
     text(toolName(id), c.x + c.w / 2, c.y + c.h - 24, 14, P.ink, 'center', 'bold');
     text(locked ? 'gesperrt' : slot >= 0 ? `Platz ${slot + 1}` : (MACH[id] && MACH[id].fine ? 'nur in Kisten' : ''), c.x + c.w / 2, c.y + c.h - 8, 11, P.pencil);
+  }
+  drawUpgrades();
+}
+function drawUpgrades() {
+  const x0 = MENU.x + 690;
+  text('Verbesserungen', x0, MENU.y + 72, 16, P.pencil, 'left', 'bold');
+  text(`Marken: ${state.marks}`, x0 + 446, MENU.y + 72, 18, P.ink, 'right', 'bold');
+  for (const r of upRows()) {
+    const id = r.u.id, lv = state.up[id], max = lv >= tune.up_levels, cost = max ? 0 : upCost(id), can = !max && state.marks >= cost;
+    rr(r.x, r.y, r.w, r.h, 6); ctx.fillStyle = '#f8f0dc'; ctx.fill(); ctx.strokeStyle = can ? P.ok : P.cardEdge; ctx.lineWidth = can ? 2.5 : 1; ctx.stroke();
+    text(r.u.name, r.x + 14, r.y + 22, 17, P.ink, 'left', 'bold');
+    for (let i = 0; i < tune.up_levels; i++) { rr(r.x + 14 + i * 22, r.y + 38, 16, 16, 3); ctx.fillStyle = i < lv ? P.ok : '#e4d8c0'; ctx.fill(); ctx.strokeStyle = P.cardEdge; ctx.lineWidth = 1; ctx.stroke(); }
+    text(max ? `jetzt: ${r.u.what(lv)}` : `${r.u.what(lv)} → ${r.u.what(lv + 1)}`, r.x + 14, r.y + 78, 15, '#4a3020', 'left');
+    const bx = r.x + r.w - 136, by = r.y + 28;
+    rr(bx, by, 122, 44, 6); ctx.fillStyle = max ? '#e4d8c0' : can ? '#dcebd2' : '#efe4cc'; ctx.fill(); ctx.strokeStyle = P.cardEdge; ctx.lineWidth = 1.5; ctx.stroke();
+    text(max ? 'ausgebaut' : `${cost} Marke${cost > 1 ? 'n' : ''}`, bx + 61, by + 18, 15, max || can ? P.ink : P.pencil, 'center', 'bold');
+    if (!max) text(`Klick / ${r.u.key.slice(3)}`, bx + 61, by + 35, 11, P.pencil);
   }
 }
 function drawMenuDrag() {

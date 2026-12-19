@@ -17,6 +17,7 @@ Das mit den Mikro-Logistik mit Treibstoff können wir trotzdem machen
 
 After play: Auf der Werkbank sollte ein Rand sein wo man die vorhanden Kisten sind um sie auf die Werkbank zu platzieren, die Fließbänder sollte man auch splitten können
 After play: Ich würde lieber eine schnellauswähl leiste haben die man frei wählen kann das man ein Menü hat wo alle Bauteile aufgelistet sind die man in die schnell leiste legen kann
+After play: Update sollte es auch geben das Fließbänder schneller laufen resoursen kommen mehr raus, das Treibstoff mehr bringt
 
 Gewählt: Konzept „Kistenwerk“, Gefühl „Gemütliches Tüfteln“, Bildrichtung „Pappe & Stempel“, Plattform PC. Ganzes Konzept: design/gdd/game-concept.md
 
@@ -61,6 +62,7 @@ Kein Verlieren. Ab Minute 3–5 kommen Rezepte mit zwei Zutaten plus Kohle, und 
 - [x] Kiste = Vorlage: Kopien auf der Werkbank sind Exemplare, Änderung gilt für alle
 - [ ] Etikett mit Durchsatz/min und belegten Feldern; Bestmarke pro Auftrag
 - [x] Schnellleiste (9 Plätze) frei belegbar über ein Bauteil-Menü (B) mit allen Bauteilen und eigenen Kisten (ersetzt den Kisten-Rand)
+- [x] Verbesserungen für Marken aus Aufträgen: schnellere Bänder, ergiebigere Quellen, besserer Treibstoff (je 3 Stufen, im Bauteil-Menü)
 - [x] Bänder splitten: Verteiler von Anfang an, direkt auf ein Band setzbar
 - [x] Kohle als Treibstoff-Zutat für den Ofen (ohne Kohle: Umriss, Pause, läuft weiter)
 

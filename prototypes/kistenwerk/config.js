@@ -30,6 +30,14 @@ window.CONFIG = {
   rate_window: { value: 20, min: 5, max: 60, step: 1 },           // seconds the label's "/min" averages over
   ok_recent: { value: 6, min: 2, max: 20, step: 1 },              // seconds since last output for the label's ✓
 
+  // Verbesserungen (upgrades bought with Marken from finished orders)
+  marks_per_order: { value: 2, min: 0, max: 6, step: 1 },        // Marken for each finished order
+  up_levels: { value: 3, min: 1, max: 5, step: 1 },              // levels per upgrade
+  up_cost_base: { value: 1, min: 1, max: 5, step: 1 },           // Marken for level 1; each level costs this much more
+  up_belt: { value: 0.25, min: 0.05, max: 1, step: 0.05 },       // belt speed +25% per level
+  up_source: { value: 0.3, min: 0.05, max: 1, step: 0.05 },      // source output +30% per level
+  up_fuel: { value: 1, min: 1, max: 4, step: 1 },                // extra smelts per Kohle per level
+
   // Orders (pieces to deliver to the basket). The ramp: first smelting, then boxes, then the top.
   order1: { value: 5, min: 1, max: 40, step: 1 },   // Barren
   order2: { value: 4, min: 1, max: 40, step: 1 },   // Zahnräder (first box)
