@@ -1,13 +1,13 @@
 # Game Concept: Kistenwerk
 
 *Created: 2026-12-18*
-*Status: Draft*
+*Status: Draft (überarbeitet 2026-12-19: Thema Spieluhr-Werkstatt)*
 
 ---
 
 ## Elevator Pitch
 
-> Kistenwerk ist ein gemütliches Fabrik-Aufbauspiel, in dem du Produktionsketten in kleine Kisten baust. Jede fertige Kiste wird an deiner Werkbank zu einer neuen Maschine, mit der du immer größere Dinge herstellst, während die ganze Fabrik auf einen Bildschirm passt.
+> Kistenwerk ist ein gemütliches Fabrik-Aufbauspiel, in dem du an einer Werkbank Spieluhren baust. Aus Kupfer, Zink, Eisen, Holz, Sand, Ton und Wolle stellst du in kleinen Kisten Messingwalzen, Stahlkämme, Federn und Gehäuse her. Jedes eingebaute Teil spielt ein Stück mehr von der Melodie, bis die Spieluhr ganz erklingt.
 
 ---
 
@@ -15,7 +15,7 @@
 
 | Aspect | Detail |
 | ---- | ---- |
-| **Genre** | Fabrik-Aufbauspiel / Automatisierung, gemütlich (Cozy), mit Optimierungs-Rätsel-Anteil |
+| **Genre** | Fabrik-Aufbauspiel / Automatisierung, gemütlich (Cozy), mit Optimierungs-Rätsel-Anteil; Thema: Spieluhr-Werkstatt |
 | **Platform** | PC (Steam / Epic) |
 | **Target Audience** | Fabrikspiel-Fans, denen große Karten zu viel sind, und gemütliche Aufbau- und Puzzle-Spielende (siehe Target Player Profile) |
 | **Player Count** | Einzelspieler |
@@ -28,15 +28,57 @@
 
 ## Core Fantasy
 
-Meine Fabrik wird immer mächtiger und bleibt trotzdem winzig. Was ich einmal gelöst habe, gehört mir für immer als Baustein, und aus diesen Bausteinen entsteht Stück für Stück etwas Großes, ohne dass ich je lange laufen oder etwas doppelt bauen muss.
+Ich bin Spieluhrmacher an meiner eigenen Werkbank. Meine Werkstatt wird immer mächtiger und bleibt trotzdem winzig: Was ich einmal gelöst habe, gehört mir für immer als Baustein. Aus diesen Bausteinen entsteht Stück für Stück eine Spieluhr, und ich *höre*, wie sie mit jedem Teil vollständiger wird.
 
 ---
 
 ## Unique Hook
 
-Wie Factorio, **und außerdem** packst du jede fertige Produktionskette in eine Kiste, die zu einer neuen Maschine wird. Die ganze Fabrik passt auf einen Bildschirm, und einfache Ketten baust du nie zweimal.
+Wie Factorio, **und außerdem** packst du jede fertige Produktionskette in eine Kiste, die zu einer neuen Maschine wird. Die ganze Fabrik passt auf einen Bildschirm, einfache Ketten baust du nie zweimal, und das Ziel ist kein Raketenstart, sondern eine Spieluhr, deren Melodie mit jedem eingebauten Teil wächst. Eine Spieluhr ist selbst eine kleine Kiste voller Mechanik: Thema und Mechanik passen zusammen.
 
 Struktur (in Niklas' Worten): Eine Werkbank dient als Hub, an der man Kisten erstellt. In die Kiste baut man die Produktion hinein. Ist man mit der Kiste „fertig“, geht man zurück zur Werkbank, und dort ist nur noch eine kleine Kiste.
+
+---
+
+## Thema: Die Spieluhr-Werkstatt
+
+*Entschieden von Niklas am 2026-12-19: Großes Ziel ist eine Spieluhr auf der Werkbank, gebaut aus mehreren kombinierten Materialien; mehrere Spieluhren als Kapitel.*
+
+### Die Spieluhr auf der Werkbank
+Mitten auf der Werkbank steht das offene Gehäuse der aktuellen Spieluhr. Es ersetzt den Auftragskorb: Es hat **Bauteil-Plätze** (z. B. Walze, Tonkamm, Uhrwerk), jeder mit einem Bedarf („1 Walze“, „12 Messingzahnräder“). Ist ein Platz voll, wird das Bauteil sichtbar eingesetzt und **die Melodie bekommt eine Stimme dazu**: zuerst ein paar einzelne Töne, dann die Melodie, dann Begleitung, am Ende dreht sich die Figur. Eine fertige Spieluhr spielt ihr ganzes Lied, wandert ins Regal und das nächste Kapitel beginnt.
+
+### Rohstoffe (Quellen an der Werkbank, je Kapitel mehr)
+| Rohstoff | Stempel-Form | ab Kapitel |
+| ---- | ---- | ---- |
+| Kupfererz | orangebraunes Vieleck | 1 |
+| Zinkerz | hellgraues Sechseck | 1 |
+| Eisenerz | blaues Quadrat | 1 |
+| Kohle | schwarzes Dreieck (Treibstoff) | 1 |
+| Holz | grüner Stamm mit Jahresringen | 1 |
+| Sand | ockerfarbene Düne | 2 |
+| Ton | rotbraun-gedeckter Klumpen (kein Signalrot) | 3 |
+| Wolle | weiße Wolke | 3 |
+
+### Rezeptbaum (Materialien werden kombiniert)
+- **Ofen** (+ Kohle): Kupfererz → Kupfer · Zinkerz → Zink · Eisenerz → Eisen
+- **Schmelztiegel** (+ Kohle): Kupfer + Zink → **Messing** · Eisen + Kohle → **Stahl**
+- **Säge**: Holz → Brett
+- **Drehbank**: Brett → Holzachse · Messing → Messingstift
+- **Presse**: Messing → Messingzahnrad · Stahl → Stahlblech
+- **Federwickler**: Stahlblech → Feder
+- **Kammschneider**: Stahlblech → **Tonkamm**
+- **Montage** (2–3 Zutaten): Messingzahnrad + Feder + Holzachse → **Uhrwerk** · Messing + Messingstift → **Walze** · Bretter + Messingstift → **Gehäuse** · Holzachse + Messing → **Kurbel**
+- Kapitel 2: **Glasofen** (+ Kohle): Sand → Glas · **Glasbläser**: Glas → **Glaskuppel**
+- Kapitel 3: **Spinnrad**: Wolle → Garn · **Webstuhl**: Garn → **Samt** · **Töpferscheibe**: Ton → Rohling · **Brennofen** (+ Kohle): Rohling + Glas → **Porzellanfigur**
+
+Kein Endteil entsteht aus nur einem Material: Das Uhrwerk braucht Messing, Stahl und Holz, die Walze zwei Messing-Zwischenstufen. Genau diese Unterketten wandern in Kisten („Messing-Kiste“, „Feder-Kiste“) und werden später in größeren Kisten verschachtelt („Uhrwerk-Kiste“ enthält Zahnrad-Kiste und Feder-Kiste).
+
+### Kapitel (je eine Spieluhr, je ein Lied)
+1. **Die Kurbel-Spieluhr:** Gehäuse, Walze, Tonkamm, Kurbel. Kupfer, Zink, Eisen, Kohle, Holz. Man dreht selbst: die Melodie spielt, solange man kurbelt.
+2. **Die Uhrwerk-Spieluhr mit Glaskuppel:** + Uhrwerk (Feder, Zahnräder), Glaskuppel. Neu: Sand, Glas. Die Uhr spielt von allein. Kisten in Kisten (Ebene 2).
+3. **Die Tänzerin:** + Porzellanfigur, Samtfutter, drehender Sockel. Neu: Ton, Wolle. Die Figur dreht sich zur Melodie.
+
+Jedes Lied ist eine eigene, ruhige Melodie (Original-Kompositionen, keine bekannten Stücke).
 
 ---
 
@@ -46,14 +88,14 @@ Struktur (in Niklas' Worten): Eine Werkbank dient als Hub, an der man Kisten ers
 
 | Aesthetic | Priority | How We Deliver It |
 | ---- | ---- | ---- |
-| **Sensation** (sensory pleasure) | 4 | Bastel-Look „Pappe & Stempel“, sanftes Klicken, Kisten-„Plopp“, laufende Bänder |
-| **Fantasy** (make-believe, role-playing) | 6 | Tüftler an der eigenen Werkbank |
-| **Narrative** (drama, story arc) | N/A | Kein Story-Fokus; Aufträge geben leichten Kontext |
+| **Sensation** (sensory pleasure) | 3 | Bastel-Look „Pappe & Stempel“, Kisten-„Plopp“, laufende Bänder und vor allem die Melodie, die mit jedem Bauteil wächst |
+| **Fantasy** (make-believe, role-playing) | 5 | Spieluhrmacher an der eigenen Werkbank |
+| **Narrative** (drama, story arc) | N/A | Leichter Rahmen: drei Spieluhren als Kapitel, jede mit eigenem Lied |
 | **Challenge** (obstacle course, mastery) | 1 | Kisten effizienter machen: mehr Durchsatz auf weniger Feldern |
 | **Fellowship** (social connection) | 7 | Später evtl. Baupläne als Datei teilen |
 | **Discovery** (exploration, secrets) | 5 | Neue Rezepte und Rohstoffe, gesperrte nächste Rezepte sichtbar |
 | **Expression** (self-expression, creativity) | 2 | Eigene Lösungen und Kisten-Bibliothek |
-| **Submission** (relaxation, comfort zone) | 3 | Kein Druck, keine Strafen, Fehler stauen sich nur sichtbar |
+| **Submission** (relaxation, comfort zone) | 4 | Kein Druck, keine Strafen, Fehler stauen sich nur sichtbar |
 
 ### Key Dynamics (Emergent player behaviors)
 - Spielende bauen eine fertige Kiste neu um, nur um „3/min“ auf weniger Feldern zu schaffen.
@@ -66,7 +108,8 @@ Struktur (in Niklas' Worten): Eine Werkbank dient als Hub, an der man Kisten ers
 2. Kiste als Baustein: Eine fertige Kiste wird an der Werkbank ein Block mit Ein- und Ausgängen.
 3. Vorlagen und Exemplare: Jede Kiste ist eine Vorlage; Verbesserungen gelten für alle Exemplare.
 4. Produktionssimulation mit sichtbarem Stau und Treibstoff als Zutat (ohne Verlust, ohne Strafe).
-5. Fortschritt über Aufträge an der Werkbank und neue Rezepte.
+5. Fortschritt über die Spieluhr: Bauteil-Plätze statt Aufträge; jedes eingesetzte Bauteil fügt der Melodie eine Stimme hinzu.
+6. Materialien kombinieren: Legierungen (Messing, Stahl) und Endteile aus 2–3 verschiedenen Materialien.
 
 ---
 
@@ -82,7 +125,7 @@ Struktur (in Niklas' Worten): Eine Werkbank dient als Hub, an der man Kisten ers
 
 ### Player Type Appeal (Bartle Taxonomy)
 
-- [x] **Achievers** (goal completion, collection, progression) — How: Aufträge erfüllen, Rezepte freischalten, Kisten optimieren
+- [x] **Achievers** (goal completion, collection, progression) — How: Bauteil-Plätze füllen, Spieluhren vollenden, Rezepte freischalten, Kisten optimieren
 - [x] **Explorers** (discovery, understanding systems, finding secrets) — How: Systeme verstehen, neue Rezepte und Kombinationen entdecken
 - [ ] **Socializers** (relationships, cooperation, community) — How: kaum; später Datei-Sharing
 - [ ] **Killers/Competitors** (domination, PvP, leaderboards) — How: nicht bedient
@@ -110,10 +153,10 @@ Eine Kiste fertig bauen, Engpässe finden, umbauen, bis sie rund läuft, zurück
 2–4 Kisten bauen oder verbessern, eine neue Produktstufe erreichen. Natürlicher Stopp: eine Kiste ist fertig. Haken: das nächste Rezept ist schon sichtbar, aber gesperrt.
 
 ### Long-Term Progression
-Neue Rohstoffe, Maschinen, größere Kisteninnenräume und tiefere Verschachtelung. Langzeitziel: ein großes Endprodukt (z. B. eine Spieluhr) aus vielen verschachtelten Kisten.
+Kapitel für Kapitel eine neue Spieluhr: neue Rohstoffe, Maschinen, größere Kisteninnenräume und tiefere Verschachtelung. Fertige Spieluhren stehen im Regal und spielen auf Klick ihr Lied. Ziel: die Tänzerin-Spieluhr aus Kapitel 3.
 
 ### Retention Hooks
-- **Curiosity**: Gesperrte, aber sichtbare Rezepte; was ergibt die nächste Kiste?
+- **Curiosity**: Gesperrte, aber sichtbare Rezepte; wie klingt die Melodie mit dem nächsten Bauteil?
 - **Investment**: Die eigene Kisten-Bibliothek
 - **Social**: kaum (später Baupläne teilen)
 - **Mastery**: Bessere Kisten: mehr Durchsatz auf weniger Feldern
@@ -176,7 +219,7 @@ Die Herausforderung ist die bessere Kiste, gemessen an genau zwei Kennzahlen: Du
 | Sandustry | Gemütlicher Fabrik-Ton | Rasterbau in Kisten statt Welt | Zeigt, dass Fabrik und Gemütlichkeit zusammenpassen |
 | Opus Magnum | Effizienz auf kleiner Fläche, einfache Kennzahlen | Offenes Aufbauspiel statt einzelner Rätsel | Zeigt, dass Optimierung ohne Druck Spaß macht |
 
-**Non-game inspirations**: Basteln mit Pappkartons am Küchentisch, Stempel und Etiketten, Werkbänke von Tüftlern.
+**Non-game inspirations**: Basteln mit Pappkartons am Küchentisch, Stempel und Etiketten, Werkbänke von Tüftlern, echte Spieluhren (Stiftwalze, Stahlkamm, Federwerk), Uhrmacherwerkstätten.
 
 ---
 
@@ -202,9 +245,9 @@ Die Herausforderung ist die bessere Kiste, gemessen an genau zwei Kennzahlen: Du
 | **Key Technical Challenges** | Band- und Stau-Simulation (deterministisch, ohne Verlust); Vorlagen/Exemplare inkl. Änderungen bei laufendem Betrieb; Verschachtelung und Zyklenverbot; Undo als Befehlssystem; versioniertes Speicherformat |
 | **Art Style** | 2D von oben, flache Vektorformen („Pappe & Stempel“) |
 | **Art Pipeline Complexity** | Low (eigene einfache 2D-Formen plus eine Pappe-Textur) |
-| **Audio Needs** | Minimal bis Moderate (sanftes Klicken, Plopp, ruhige Musik) |
+| **Audio Needs** | Moderate: die Spieluhr-Melodie ist Belohnung und Fortschrittsanzeige (Stimmen werden je Bauteil zugeschaltet); dazu sanftes Klicken und Plopp |
 | **Networking** | None |
-| **Content Volume** | MVP: 4 Rohstoffe, ~8 Maschinen, ~12 Rezepte, ~10 Aufträge. Volle Vision: 40+ Rezepte, ein großes Endprodukt |
+| **Content Volume** | MVP (Kapitel 1): 5 Rohstoffe, ~7 Maschinen, ~14 Rezepte, 1 Spieluhr mit 4 Bauteil-Plätzen und 1 Lied. Volle Vision: 3 Kapitel, 8 Rohstoffe, ~13 Maschinen, ~30 Rezepte, 3 Lieder |
 | **Procedural Systems** | Keine |
 
 ---
@@ -213,7 +256,8 @@ Die Herausforderung ist die bessere Kiste, gemessen an genau zwei Kennzahlen: Du
 
 ### Design Risks
 - Verschachtelte Kisten könnten unübersichtlich werden.
-- Ohne Bedrohung oder Knappheit muss der Antrieb allein aus Aufträgen und Rezepten kommen.
+- Ohne Bedrohung oder Knappheit muss der Antrieb aus der Spieluhr kommen: Trägt die wachsende Melodie als Belohnung?
+- Der Rezeptbaum darf nicht zu kleinteilig werden (Säule *Effizienz, die man sieht*): höchstens 3 Zutaten pro Rezept, Zwischenteile mit klarer Stempelform.
 - Wenn eine gelöste Kiste für immer reicht, fehlt eventuell der Anreiz zum Verbessern.
 
 ### Technical Risks
@@ -235,23 +279,24 @@ Die Herausforderung ist die bessere Kiste, gemessen an genau zwei Kennzahlen: Du
 
 ### Open Questions
 - Fühlt sich das Verpacken einer Kiste wie eine Belohnung an? → Prototyp.
-- Wie groß ist das Raster genau (8×8)? → Prototyp.
+- Wie groß ist das Raster genau (8×8)? Passt eine Messing-Kette (Ofen ×2, Schmelztiegel) hinein? → Prototyp.
+- Wie viele Stimmen hat ein Lied, und klingt eine halbe Melodie schon schön? → Klang-Test im Prototyp.
 - Welche Engine? → `/setup-engine`.
-- Welches kleinere Endprodukt schließt die mittlere Stufe ab? → `/map-systems` bzw. Design.
+- Mittlere Stufe endet mit Kapitel 2 (Uhrwerk-Spieluhr mit Glaskuppel) als eigenem, fertigem Abschluss.
 
 ---
 
 ## MVP Definition
 
-**Core hypothesis**: Kisten bauen, verpacken und als Bausteine wiederverwenden macht in Sitzungen von 30+ Minuten Spaß.
+**Core hypothesis**: Kisten bauen, verpacken und als Bausteine wiederverwenden, um eine Spieluhr Stück für Stück zum Klingen zu bringen, macht in Sitzungen von 30+ Minuten Spaß.
 
 **Required for MVP**:
-1. Werkbank als Hub; Kiste anlegen, betreten, verlassen
-2. Festes 8×8-Raster mit ~8 Maschinen und Förderbändern
-3. 4 Rohstoffe inkl. Kohle als Treibstoff, ~12 Rezepte
+1. Werkbank als Hub mit der Kurbel-Spieluhr in der Mitte; Kiste anlegen, betreten, verlassen
+2. Festes 8×8-Raster mit ~7 Maschinen (Ofen, Schmelztiegel, Säge, Drehbank, Presse, Kammschneider, Montage) und Förderbändern
+3. 5 Rohstoffe (Kupfererz, Zinkerz, Eisenerz, Kohle, Holz), Messing und Stahl als Legierungen, ~14 Rezepte
 4. Kiste als Block mit Ein- und Ausgängen; Vorlagen mit Exemplaren
 5. Anzeige von Durchsatz und belegten Feldern
-6. ~10 Aufträge an der Werkbank
+6. Spieluhr mit 4 Bauteil-Plätzen (Gehäuse, Walze, Tonkamm, Kurbel); jedes eingesetzte Bauteil schaltet eine Stimme der Melodie zu
 7. Eine Verschachtelungsebene; Speichern und Laden
 
 **Explicitly NOT in MVP** (defer to later):
@@ -264,9 +309,9 @@ Die Herausforderung ist die bessere Kiste, gemessen an genau zwei Kennzahlen: Du
 
 | Tier | Content | Features | Timeline |
 | ---- | ---- | ---- | ---- |
-| **MVP** | 4 Rohstoffe, ~8 Maschinen, ~12 Rezepte, ~10 Aufträge | Kernschleife, eine Verschachtelungsebene, Vorlagen, Speichern | 3–5 Monate Teilzeit |
-| **Mittlere Stufe** (Fallback bei Zeitmangel) | ~25 Rezepte, ~30 Aufträge | 2 Verschachtelungsebenen, größere Kisten freischaltbar, Sound, Tutorial, Steam-Build | +6–9 Monate |
-| **Full Vision** | 40+ Rezepte, großes Endprodukt (z. B. Spieluhr) | Unbegrenzte Verschachtelung, Baupläne teilen (Datei), Feinschliff | 1,5–2,5 Jahre gesamt, solo |
+| **MVP** (Kapitel 1: Kurbel-Spieluhr) | 5 Rohstoffe, ~7 Maschinen, ~14 Rezepte, 1 Lied | Kernschleife, eine Verschachtelungsebene, Vorlagen, Speichern | 3–5 Monate Teilzeit |
+| **Mittlere Stufe** (Fallback bei Zeitmangel; Kapitel 2: Uhrwerk-Spieluhr mit Glaskuppel) | 6 Rohstoffe, ~22 Rezepte, 2 Lieder | 2 Verschachtelungsebenen, größere Kisten freischaltbar, Sound, Tutorial, Steam-Build | +6–9 Monate |
+| **Full Vision** (Kapitel 3: Die Tänzerin) | 8 Rohstoffe, ~30 Rezepte, 3 Lieder, Porzellan-Tänzerin dreht sich | Unbegrenzte Verschachtelung, Baupläne teilen (Datei), Feinschliff | 1,5–2,5 Jahre gesamt, solo |
 
 ---
 
