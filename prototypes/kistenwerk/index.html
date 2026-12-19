@@ -74,22 +74,22 @@ function text(s, x, y, size, c, align = 'center', weight = '') {
   ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
 }
 
-// ---- Palette: kraft paper, cream, wood; ink only on resources and status; no red ---------
+// ---- Palette: blueprint. Navy paper, white-blue lines, colour only on resources and status --
 const P = {
-  wood: '#8a5a36', woodDark: '#6e4426', woodLight: '#a8754a',
-  kraft: '#d2b07a', kraftDark: '#b38c55', card: '#c79a5d', cardDark: '#8c6236', cardEdge: '#6f4a28',
-  cream: '#f3e8d0', paper: '#efe3c8', pencil: '#7b6650', ink: '#3b2a1c',
-  ok: '#3f8a4a', warn: '#d9a61c', tape: 'rgba(236,222,180,0.85)', glow: '#f0a03c',
+  wood: '#0f2c4d', woodDark: '#0b2240', woodLight: '#173a63',
+  kraft: '#11335a', kraftDark: '#4f7fae', card: '#1d4c7c', cardDark: '#2a65a0', cardEdge: '#d6e8ff',
+  cream: '#102f52', paper: '#0e2a49', pencil: '#8fb4d9', ink: '#eef6ff',
+  ok: '#5fe08a', warn: '#ffcf4a', tape: 'rgba(0,0,0,0)', glow: '#ffb347', accent: '#7fd3ff',
 };
 const ITEMS = {
-  erz: { name: 'Erz', ink: '#3a5fa8' },
-  kohle: { name: 'Kohle', ink: '#2d2a28' },
-  holz: { name: 'Holz', ink: '#3f8a4a' },
-  barren: { name: 'Barren', ink: '#5c6f80' },
-  brett: { name: 'Brett', ink: '#b8742c' },
-  zahnrad: { name: 'Zahnrad', ink: '#2a8a86' },
-  stab: { name: 'Stab', ink: '#c49a1c' },
-  kreisel: { name: 'Kreisel', ink: '#7a4fa0' },
+  erz: { name: 'Erz', ink: '#7fb0ff' },
+  kohle: { name: 'Kohle', ink: '#a3aebb' },
+  holz: { name: 'Holz', ink: '#8fdc9a' },
+  barren: { name: 'Barren', ink: '#dbe6f2' },
+  brett: { name: 'Brett', ink: '#f0b26a' },
+  zahnrad: { name: 'Zahnrad', ink: '#5fe0d6' },
+  stab: { name: 'Stab', ink: '#ffd36a' },
+  kreisel: { name: 'Kreisel', ink: '#c79bff' },
 };
 const ITEM_ORDER = ['erz', 'kohle', 'holz', 'barren', 'brett', 'zahnrad', 'stab', 'kreisel'];
 const MACH = {
@@ -761,62 +761,35 @@ const scenes = {
 
 // ---- Drawing: textures ---------------------------------------------------------------------
 function mkCanvas(w, h, fn) { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); return c; }
-const corrugate = mkCanvas(96, 96, (g, w, h) => {
-  for (let x = 0; x < w; x += 6) { g.fillStyle = `rgba(80,50,20,${0.05 + 0.03 * (x % 12 === 0)})`; g.fillRect(x, 0, 2, h); }
-  for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(60,35,15,${0.05 + hash(i, 3) * 0.08})`; g.fillRect(hash(i, 1) * w, hash(i, 2) * h, 1.5, 1.5); }
-});
-const cardPat = ctx.createPattern(corrugate, 'repeat');
-const woodBg = mkCanvas(W, H, (g) => {
-  g.fillStyle = P.wood; g.fillRect(0, 0, W, H);
-  for (let y = 0; y < H; y += 4) {
-    const a = 0.04 + 0.05 * hash(y, 7);
-    g.strokeStyle = hash(y, 9) > 0.5 ? `rgba(40,20,5,${a})` : `rgba(255,220,170,${a * 0.6})`;
-    g.lineWidth = 1 + hash(y, 11) * 2; g.beginPath();
-    for (let x = 0; x <= W; x += 40) g.lineTo(x, y + Math.sin(x / 140 + y * 0.03) * 3);
-    g.stroke();
-  }
-  for (let i = 0; i < 5; i++) { // knots
-    const kx = hash(i, 21) * W, ky = hash(i, 22) * H;
-    for (let r = 4; r < 22; r += 4) { g.strokeStyle = 'rgba(50,25,8,0.15)'; g.beginPath(); g.ellipse(kx, ky, r * 2.2, r * 0.8, 0, 0, Math.PI * 2); g.stroke(); }
-  }
-  const lg = g.createRadialGradient(180, 60, 40, 380, 260, 1200);
-  lg.addColorStop(0, 'rgba(255,230,170,0.35)'); lg.addColorStop(1, 'rgba(20,8,0,0.35)');
-  g.fillStyle = lg; g.fillRect(0, 0, W, H);
+const woodBg = mkCanvas(W, H, (g) => { // blueprint paper: navy with a fine and a coarse grid
+  const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#173f6b'); bg.addColorStop(1, '#0c2544');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.lineWidth = 1;
+  for (let x = 0; x <= W; x += 16) { g.strokeStyle = x % 80 === 0 ? 'rgba(160,200,240,0.16)' : 'rgba(160,200,240,0.07)'; g.beginPath(); g.moveTo(x + 0.5, 0); g.lineTo(x + 0.5, H); g.stroke(); }
+  for (let y = 0; y <= H; y += 16) { g.strokeStyle = y % 80 === 0 ? 'rgba(160,200,240,0.16)' : 'rgba(160,200,240,0.07)'; g.beginPath(); g.moveTo(0, y + 0.5); g.lineTo(W, y + 0.5); g.stroke(); }
+  const v = g.createRadialGradient(W / 2, H / 2, 200, W / 2, H / 2, 900); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,8,20,0.45)');
+  g.fillStyle = v; g.fillRect(0, 0, W, H);
 });
 
 // ---- Drawing: helpers ---------------------------------------------------------------------
 function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
-function roughRect(x, y, w, h, s) { // hand-cut cardboard edge
-  const j = (i) => (hash(s, i) - 0.5) * 3;
-  ctx.beginPath();
-  ctx.moveTo(x + j(1), y + j(2)); ctx.lineTo(x + w / 2 + j(3), y + j(4)); ctx.lineTo(x + w + j(5), y + j(6));
-  ctx.lineTo(x + w + j(7), y + h / 2 + j(8)); ctx.lineTo(x + w + j(9), y + h + j(10));
-  ctx.lineTo(x + w / 2 + j(11), y + h + j(12)); ctx.lineTo(x + j(13), y + h + j(14)); ctx.lineTo(x + j(15), y + h / 2 + j(16));
-  ctx.closePath();
-}
-function cardFill(fill, edge, lw = 1.5) {
-  ctx.fillStyle = fill; ctx.fill();
-  ctx.save(); ctx.clip(); ctx.globalAlpha = 0.9; ctx.fillStyle = cardPat; ctx.fill(); ctx.restore();
+function roughRect(x, y, w, h, s) { ctx.beginPath(); ctx.rect(x, y, w, h); } // clean drafted edge
+function lum(c) { const m = /^#([0-9a-f]{6})$/i.exec(c); if (!m) return 0; const n = parseInt(m[1], 16); return (((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; }
+function cardFill(fill, edge, lw = 1.5) { // drafted panel: light fills from older art map to navy shades
+  ctx.fillStyle = lum(fill) > 0.4 ? '#15406c' : fill; ctx.fill();
   ctx.strokeStyle = edge; ctx.lineWidth = lw; ctx.stroke();
 }
-function tape(x, y, w, h, a = 0) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = P.tape;
-  ctx.beginPath(); ctx.moveTo(-w / 2, -h / 2);
-  for (let i = 0; i <= 4; i++) ctx.lineTo(-w / 2 + w * i / 4, -h / 2 + (i % 2) * 1.5);
-  ctx.lineTo(w / 2, h / 2); for (let i = 4; i >= 0; i--) ctx.lineTo(-w / 2 + w * i / 4, h / 2 - (i % 2) * 1.5);
-  ctx.closePath(); ctx.fill(); ctx.restore();
+function tape() {} // blueprints have no tape
+const MONO = '"Courier New", "DejaVu Sans Mono", monospace';
+function stampText(s, x, y, size, color, rot = 0, align = 'center') { // drafted lettering, upright
+  const mono = s.length <= 14;
+  ctx.font = `bold ${size}px ${mono ? MONO : FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.fillStyle = color; ctx.fillText(s, x, y);
 }
-function stampText(s, x, y, size, color, rot = 0, align = 'center') {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
-  ctx.font = `bold ${size}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle';
-  ctx.globalAlpha = 0.9; ctx.fillStyle = color; ctx.fillText(s, 0, 0);
-  ctx.globalAlpha = 0.25; ctx.fillStyle = P.paper; ctx.fillText(s, 1.5, -1); // worn ink
-  ctx.restore();
-}
-function arrowStamp(len, col = P.cardEdge) { // drawn in local space, points +x
+function arrowStamp(len, col = P.accent) { // drawn in local space, points +x
   ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(len, 0); ctx.lineTo(len - 9, -7); ctx.lineTo(len - 9, 7); ctx.closePath(); ctx.fill();
 }
-function veil() { ctx.fillStyle = 'rgba(40,22,10,0.55)'; ctx.fillRect(0, 0, W, H); }
+function veil() { ctx.fillStyle = 'rgba(0,10,25,0.55)'; ctx.fillRect(0, 0, W, H); }
 
 // ---- Drawing: items (stamps: each its own ink and shape) -----------------------------------
 function drawItem(type, x, y, s, alpha = 1) {
@@ -835,7 +808,7 @@ function drawItem(type, x, y, s, alpha = 1) {
       break;
     case 'holz': // a log end with year rings
       ctx.fillStyle = ink; ctx.beginPath(); ctx.ellipse(0, 0, h, h * 0.92, 0.3, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#cfe6c4'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(0, 0, h * 0.62, h * 0.55, 0.3, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#0f2c4d'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(0, 0, h * 0.62, h * 0.55, 0.3, 0, Math.PI * 2); ctx.stroke();
       ctx.beginPath(); ctx.ellipse(0, 0, h * 0.28, h * 0.25, 0.3, 0, Math.PI * 2); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(h * 0.1, -h * 0.1); ctx.lineTo(h * 0.8, -h * 0.55); ctx.stroke();
       break;
@@ -846,7 +819,7 @@ function drawItem(type, x, y, s, alpha = 1) {
     case 'brett': // a plank with grain and nails
       ctx.rotate(-0.25); ctx.fillStyle = ink; ctx.fillRect(-h, -h * 0.38, h * 2, h * 0.76);
       ctx.strokeStyle = 'rgba(255,230,190,0.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-h * 0.8, -h * 0.1); ctx.quadraticCurveTo(0, -h * 0.3, h * 0.8, -h * 0.05); ctx.moveTo(-h * 0.7, h * 0.15); ctx.quadraticCurveTo(0, 0, h * 0.7, h * 0.2); ctx.stroke();
-      ctx.fillStyle = '#5a3a1a'; ctx.fillRect(-h * 0.8, -h * 0.08, 2, 2); ctx.fillRect(h * 0.72, -h * 0.08, 2, 2);
+      ctx.fillStyle = '#0a1f36'; ctx.fillRect(-h * 0.8, -h * 0.08, 2, 2); ctx.fillRect(h * 0.72, -h * 0.08, 2, 2);
       break;
     case 'zahnrad': { // a gear with eight teeth
       ctx.fillStyle = ink; ctx.beginPath();
@@ -861,9 +834,9 @@ function drawItem(type, x, y, s, alpha = 1) {
       ctx.strokeStyle = 'rgba(90,60,10,0.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-h * 0.7, 0); ctx.lineTo(h * 0.6, 0); ctx.stroke();
       break;
     case 'kreisel': // a spinning top: handle, body, band, point
-      ctx.fillStyle = '#c49a1c'; ctx.fillRect(-h * 0.1, -h, h * 0.2, h * 0.5);
+      ctx.fillStyle = '#ffd36a'; ctx.fillRect(-h * 0.1, -h, h * 0.2, h * 0.5);
       ctx.fillStyle = ink; ctx.beginPath(); ctx.moveTo(-h * 0.9, -h * 0.5); ctx.lineTo(h * 0.9, -h * 0.5); ctx.lineTo(h * 0.15, h * 0.8); ctx.lineTo(0, h); ctx.lineTo(-h * 0.15, h * 0.8); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#2a8a86'; ctx.beginPath(); ctx.moveTo(-h * 0.72, -h * 0.3); ctx.lineTo(h * 0.72, -h * 0.3); ctx.lineTo(h * 0.58, -h * 0.12); ctx.lineTo(-h * 0.58, -h * 0.12); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#5fe0d6'; ctx.beginPath(); ctx.moveTo(-h * 0.72, -h * 0.3); ctx.lineTo(h * 0.72, -h * 0.3); ctx.lineTo(h * 0.58, -h * 0.12); ctx.lineTo(-h * 0.58, -h * 0.12); ctx.closePath(); ctx.fill();
       break;
   }
   ctx.restore();
@@ -875,7 +848,7 @@ function drawMachine(kind, cx, cy, cs, dir, e, t) {
   ctx.save(); ctx.translate(cx, cy);
   ctx.save(); ctx.rotate(dir * Math.PI / 2);
   // shadow
-  ctx.fillStyle = 'rgba(40,20,5,0.25)'; rr(-h + 3, -h + 4, h * 2, h * 2, 6); ctx.fill();
+  ctx.fillStyle = 'rgba(0,10,25,0.25)'; rr(-h + 3, -h + 4, h * 2, h * 2, 6); ctx.fill();
   const seedv = (e ? e.x * 31 + e.y * 7 : 3) + kind.length;
   const body = run ? P.card : P.paper;
   switch (kind) {
@@ -883,14 +856,14 @@ function drawMachine(kind, cx, cy, cs, dir, e, t) {
       roughRect(-h, -h, h * 2, h * 2, seedv); cardFill(body, P.cardEdge);
       ctx.fillStyle = run ? P.cardDark : 'rgba(0,0,0,0)'; ctx.strokeStyle = P.cardEdge; ctx.lineWidth = 1.5;
       ctx.fillRect(-h * 0.85, -h * 0.85, h * 0.5, h * 0.5); ctx.strokeRect(-h * 0.85, -h * 0.85, h * 0.5, h * 0.5); // chimney
-      ctx.strokeStyle = 'rgba(110,70,40,0.5)'; ctx.lineWidth = 1; // brick lines
+      ctx.strokeStyle = 'rgba(214,232,255,0.35)'; ctx.lineWidth = 1; // brick lines
       for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(-h * 0.8, i * h * 0.4 + h * 0.2); ctx.lineTo(h * 0.2, i * h * 0.4 + h * 0.2); ctx.stroke(); }
-      ctx.fillStyle = '#4a3426'; ctx.beginPath(); ctx.moveTo(h, -h * 0.45); ctx.arc(h, 0, h * 0.45, -Math.PI / 2, Math.PI / 2, true); ctx.closePath(); ctx.fill(); // mouth
+      ctx.fillStyle = '#0a1f36'; ctx.beginPath(); ctx.moveTo(h, -h * 0.45); ctx.arc(h, 0, h * 0.45, -Math.PI / 2, Math.PI / 2, true); ctx.closePath(); ctx.fill(); // mouth
       if (run) { ctx.globalAlpha = 0.65 + 0.3 * Math.sin(t * 9 + seedv); ctx.fillStyle = P.glow; ctx.beginPath(); ctx.moveTo(h, -h * 0.28); ctx.arc(h, 0, h * 0.28, -Math.PI / 2, Math.PI / 2, true); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; }
       break;
     case 'saege':
       roughRect(-h, -h * 0.75, h * 2, h * 1.5, seedv); cardFill(body, P.cardEdge);
-      ctx.save(); ctx.rotate(run ? t * 7 : 0); ctx.fillStyle = run ? '#ddd4c2' : P.paper; ctx.strokeStyle = P.cardEdge; ctx.lineWidth = 1.2; ctx.beginPath();
+      ctx.save(); ctx.rotate(run ? t * 7 : 0); ctx.fillStyle = run ? '#bcd6f2' : P.paper; ctx.strokeStyle = P.cardEdge; ctx.lineWidth = 1.2; ctx.beginPath();
       for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; ctx.lineTo(Math.cos(a) * h * 0.62, Math.sin(a) * h * 0.62); ctx.lineTo(Math.cos(a + 0.22) * h * 0.78, Math.sin(a + 0.22) * h * 0.78); }
       ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle = P.cardEdge; ctx.fillRect(-2, -2, 4, 4); ctx.restore();
@@ -900,7 +873,7 @@ function drawMachine(kind, cx, cy, cs, dir, e, t) {
       ctx.fillStyle = run ? P.cardDark : 'rgba(0,0,0,0)'; ctx.strokeStyle = P.cardEdge; ctx.lineWidth = 1.5;
       for (const sy of [-1, 1]) { ctx.fillRect(-h * 0.8, sy * h * 0.62 - h * 0.12, h * 1.6, h * 0.24); ctx.strokeRect(-h * 0.8, sy * h * 0.62 - h * 0.12, h * 1.6, h * 0.24); } // pillars
       { const ram = run ? Math.abs(Math.sin(t * 4 + seedv)) * h * 0.15 : 0;
-        ctx.fillStyle = run ? '#b0a48c' : 'rgba(0,0,0,0)'; ctx.fillRect(-h * 0.35 + ram, -h * 0.35, h * 0.7, h * 0.7); ctx.strokeRect(-h * 0.35 + ram, -h * 0.35, h * 0.7, h * 0.7); }
+        ctx.fillStyle = run ? '#4f7fae' : 'rgba(0,0,0,0)'; ctx.fillRect(-h * 0.35 + ram, -h * 0.35, h * 0.7, h * 0.7); ctx.strokeRect(-h * 0.35 + ram, -h * 0.35, h * 0.7, h * 0.7); }
       ctx.beginPath(); ctx.moveTo(-h * 0.6, 0); ctx.lineTo(-h * 0.95, 0); ctx.moveTo(-h * 0.78, -h * 0.25); ctx.lineTo(-h * 0.78, h * 0.25); ctx.stroke(); // screw handle
       break;
     case 'drehbank':
@@ -908,7 +881,7 @@ function drawMachine(kind, cx, cy, cs, dir, e, t) {
       ctx.fillStyle = run ? P.cardDark : 'rgba(0,0,0,0)'; ctx.strokeStyle = P.cardEdge; ctx.lineWidth = 1.5;
       ctx.fillRect(-h * 0.95, -h * 0.55, h * 0.6, h * 1.1); ctx.strokeRect(-h * 0.95, -h * 0.55, h * 0.6, h * 1.1); // headstock
       ctx.fillRect(h * 0.45, -h * 0.3, h * 0.35, h * 0.6); ctx.strokeRect(h * 0.45, -h * 0.3, h * 0.35, h * 0.6); // tailstock
-      ctx.strokeStyle = '#7a5a2a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-h * 0.35, 0); ctx.lineTo(h * 0.45, 0); ctx.stroke();
+      ctx.strokeStyle = '#7fd3ff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-h * 0.35, 0); ctx.lineTo(h * 0.45, 0); ctx.stroke();
       if (run) { ctx.strokeStyle = 'rgba(255,240,200,0.8)'; ctx.lineWidth = 1.5; const o = (t * 20) % 8; for (let x = -h * 0.3 + o; x < h * 0.4; x += 8) { ctx.beginPath(); ctx.moveTo(x, -2); ctx.lineTo(x + 3, 2); ctx.stroke(); } }
       break;
     case 'montage':
@@ -924,12 +897,12 @@ function drawMachine(kind, cx, cy, cs, dir, e, t) {
       ctx.beginPath(); ctx.moveTo(-h * 0.8, -h * 0.35); ctx.lineTo(-h * 0.35, -h * 0.35); ctx.lineTo(-h * 0.35, -h * 0.9); ctx.lineTo(h * 0.35, -h * 0.9); ctx.lineTo(h * 0.35, -h * 0.35);
       ctx.lineTo(h * 0.9, -h * 0.35); ctx.lineTo(h * 0.9, h * 0.35); ctx.lineTo(h * 0.35, h * 0.35); ctx.lineTo(h * 0.35, h * 0.9); ctx.lineTo(-h * 0.35, h * 0.9); ctx.lineTo(-h * 0.35, h * 0.35); ctx.lineTo(-h * 0.8, h * 0.35); ctx.closePath();
       cardFill(P.card, P.cardEdge);
-      ctx.save(); arrowStamp(h * 0.85, '#5a3d22'); ctx.rotate(Math.PI / 2); arrowStamp(h * 0.85, '#5a3d22'); ctx.rotate(-Math.PI); arrowStamp(h * 0.85, '#5a3d22'); ctx.restore();
+      ctx.save(); arrowStamp(h * 0.85, P.accent); ctx.rotate(Math.PI / 2); arrowStamp(h * 0.85, P.accent); ctx.rotate(-Math.PI); arrowStamp(h * 0.85, P.accent); ctx.restore();
       break;
   }
   if (kind !== 'verteiler') { // output side
     if (!run) { ctx.setLineDash([4, 3]); ctx.strokeStyle = P.pencil; ctx.lineWidth = 1.5; rr(-h - 2, -h - 2, h * 2 + 4, h * 2 + 4, 6); ctx.stroke(); ctx.setLineDash([]); }
-    arrowStamp(h + 7, '#5a3d22');
+    arrowStamp(h + 7, P.accent);
   }
   ctx.restore();
   // status stamp, upright
@@ -944,14 +917,14 @@ function anyIn(e) { for (const t in e.inb) if (e.inb[t] > 0) return true; return
 function drawBelt(e, cx, cy, cs, t) {
   const h = cs / 2;
   ctx.save(); ctx.translate(cx, cy); ctx.rotate(e.dir * Math.PI / 2);
-  ctx.fillStyle = '#b8935c'; ctx.fillRect(-h, -h * 0.62, cs, h * 1.24);
+  ctx.fillStyle = '#133861'; ctx.fillRect(-h, -h * 0.62, cs, h * 1.24);
   ctx.save(); ctx.beginPath(); ctx.rect(-h, -h * 0.62, cs, h * 1.24); ctx.clip();
   const off = (e.status === 'jam' ? 0 : t * (state ? beltSpeed() : tune.belt_speed) * cs) % 8;
-  ctx.strokeStyle = 'rgba(90,60,30,0.45)'; ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(127,211,255,0.35)'; ctx.lineWidth = 2;
   for (let x = -h - 8 + off; x < h + 8; x += 8) { ctx.beginPath(); ctx.moveTo(x, -h * 0.62); ctx.lineTo(x, h * 0.62); ctx.stroke(); }
   ctx.restore();
   ctx.strokeStyle = P.cardEdge; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-h, -h * 0.62); ctx.lineTo(h, -h * 0.62); ctx.moveTo(-h, h * 0.62); ctx.lineTo(h, h * 0.62); ctx.stroke();
-  ctx.fillStyle = 'rgba(90,60,30,0.35)'; ctx.beginPath(); ctx.moveTo(h * 0.25, 0); ctx.lineTo(-h * 0.1, -h * 0.25); ctx.lineTo(-h * 0.1, h * 0.25); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(127,211,255,0.6)'; ctx.beginPath(); ctx.moveTo(h * 0.25, 0); ctx.lineTo(-h * 0.1, -h * 0.25); ctx.lineTo(-h * 0.1, h * 0.25); ctx.closePath(); ctx.fill();
   ctx.restore();
 }
 function drawBeltItems(e, cx, cy, cs) {
@@ -964,27 +937,27 @@ function drawSource(e, cx, cy, cs, t) {
   const h = cs * 0.42;
   ctx.save(); ctx.translate(cx, cy);
   const bob = e.anim > 0 ? -3 : 0;
-  ctx.fillStyle = 'rgba(40,20,5,0.25)'; ctx.beginPath(); ctx.ellipse(3, h * 0.9, h, h * 0.25, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(0,10,25,0.25)'; ctx.beginPath(); ctx.ellipse(3, h * 0.9, h, h * 0.25, 0, 0, Math.PI * 2); ctx.fill();
   ctx.translate(0, bob);
   ctx.beginPath(); // paper sack
   ctx.moveTo(-h * 0.8, -h * 0.5); ctx.quadraticCurveTo(-h * 1.05, h * 0.9, -h * 0.4, h); ctx.lineTo(h * 0.4, h); ctx.quadraticCurveTo(h * 1.05, h * 0.9, h * 0.8, -h * 0.5);
   ctx.lineTo(h * 0.35, -h * 0.75); ctx.lineTo(0, -h * 0.6); ctx.lineTo(-h * 0.35, -h * 0.75); ctx.closePath();
   cardFill('#dcc49a', P.cardEdge);
-  ctx.strokeStyle = '#6a4a2a'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(-h * 0.5, -h * 0.55); ctx.lineTo(h * 0.5, -h * 0.55); ctx.stroke(); // string
+  ctx.strokeStyle = '#d6e8ff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(-h * 0.5, -h * 0.55); ctx.lineTo(h * 0.5, -h * 0.55); ctx.stroke(); // string
   drawItem(e.res, 0, h * 0.25, h * 0.95);
   ctx.restore();
-  ctx.save(); ctx.translate(cx, cy); ctx.rotate(e.dir * Math.PI / 2); arrowStamp(h + 9, '#5a3d22'); ctx.restore();
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(e.dir * Math.PI / 2); arrowStamp(h + 9, P.accent); ctx.restore();
 }
 function drawOrderBasket(e, cx, cy, cs, t) {
   const h = cs * 0.44, pulse = state.basketPulse > 0 ? 1 + state.basketPulse * 0.4 : 1;
   ctx.save(); ctx.translate(cx, cy); ctx.scale(pulse, pulse);
-  ctx.fillStyle = 'rgba(40,20,5,0.25)'; rr(-h + 3, -h + 5, h * 2, h * 2, 10); ctx.fill();
-  rr(-h, -h, h * 2, h * 2, 10); ctx.fillStyle = '#b98b4e'; ctx.fill();
-  ctx.save(); ctx.clip(); ctx.strokeStyle = 'rgba(90,55,20,0.6)'; ctx.lineWidth = 3; // weave
+  ctx.fillStyle = 'rgba(0,10,25,0.25)'; rr(-h + 3, -h + 5, h * 2, h * 2, 10); ctx.fill();
+  rr(-h, -h, h * 2, h * 2, 10); ctx.fillStyle = '#143a63'; ctx.fill();
+  ctx.save(); ctx.clip(); ctx.strokeStyle = 'rgba(127,211,255,0.25)'; ctx.lineWidth = 3; // weave
   for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(-h, i * 8); ctx.lineTo(h, i * 8 + 4); ctx.stroke(); }
-  ctx.strokeStyle = 'rgba(240,210,160,0.35)'; for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(i * 9, -h); ctx.lineTo(i * 9 + 3, h); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(127,211,255,0.18)'; for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(i * 9, -h); ctx.lineTo(i * 9 + 3, h); ctx.stroke(); }
   ctx.restore();
-  ctx.strokeStyle = '#6a4220'; ctx.lineWidth = 2.5; rr(-h, -h, h * 2, h * 2, 10); ctx.stroke();
+  ctx.strokeStyle = '#d6e8ff'; ctx.lineWidth = 2.5; rr(-h, -h, h * 2, h * 2, 10); ctx.stroke();
   ctx.fillStyle = P.cream; rr(-h * 0.6, -h * 0.6, h * 1.2, h * 1.2, 5); ctx.fill();
   const o = ORDERS[state.order];
   if (o) drawItem(o.item, 0, 0, h * 0.95); else stampText('✓', 0, 0, 26, P.ok);
@@ -993,13 +966,13 @@ function drawOrderBasket(e, cx, cy, cs, t) {
 function drawPort(e, cx, cy, cs, inst, out) {
   const h = cs * 0.4;
   ctx.save(); ctx.translate(cx, cy);
-  ctx.fillStyle = '#3e2a1a'; ctx.beginPath(); ctx.ellipse(out ? h * 0.35 : -h * 0.35, 0, h * 0.45, h * 0.7, 0, 0, Math.PI * 2); ctx.fill(); // punched hole
-  ctx.strokeStyle = '#e6d3a3'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = '#0a1f36'; ctx.beginPath(); ctx.ellipse(out ? h * 0.35 : -h * 0.35, 0, h * 0.45, h * 0.7, 0, 0, Math.PI * 2); ctx.fill(); // punched hole
+  ctx.strokeStyle = '#7fd3ff'; ctx.lineWidth = 3; ctx.stroke();
   ctx.fillStyle = P.cream; rr(-h * 0.55, -h * 0.55, h * 1.1, h * 1.1, 4); ctx.fill(); ctx.strokeStyle = P.pencil; ctx.lineWidth = 1; ctx.stroke();
   if (out) { const tpl = tplById(inst.tpl); if (tpl.lastOut) drawItem(tpl.lastOut, 0, 0, h * 0.9); else stampText('?', 0, 0, 18, P.pencil); }
   else if (e.filter) drawItem(e.filter, 0, 0, h * 0.9);
   else { ctx.setLineDash([3, 3]); ctx.strokeStyle = P.pencil; rr(-h * 0.35, -h * 0.35, h * 0.7, h * 0.7, 3); ctx.stroke(); ctx.setLineDash([]); stampText('?', 0, 0, 14, P.pencil); }
-  ctx.rotate(0); arrowStamp(h * 1.05, out ? P.ok : '#5a3d22');
+  ctx.rotate(0); arrowStamp(h * 1.05, out ? P.ok : P.accent);
   ctx.restore();
   if (!out && e.filter && inst.inbox[e.filter]) text('×' + inst.inbox[e.filter], cx - cs * 0.15, cy + cs * 0.38, 11, P.ink, 'center', 'bold');
 }
@@ -1007,9 +980,9 @@ function drawCarton(inst, cx, cy, cs, dir, t, big = false) {
   const tpl = tplById(inst.tpl), h = cs * 0.44;
   const sq = inst.anim > 0 ? 1 + Math.sin((0.7 - inst.anim) / 0.7 * Math.PI * 3) * inst.anim * 0.35 : 1;
   ctx.save(); ctx.translate(cx, cy); ctx.scale(sq, 2 - sq);
-  ctx.fillStyle = 'rgba(40,20,5,0.3)'; rr(-h + 4, -h + 5, h * 2, h * 2, 4); ctx.fill();
+  ctx.fillStyle = 'rgba(0,10,25,0.3)'; rr(-h + 4, -h + 5, h * 2, h * 2, 4); ctx.fill();
   roughRect(-h, -h, h * 2, h * 2, inst.tpl * 13 + 5); cardFill('#c69a5e', P.cardEdge, 2);
-  ctx.strokeStyle = 'rgba(90,55,25,0.7)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-h, 0); ctx.lineTo(h, 0); ctx.stroke(); // flap seam
+  ctx.strokeStyle = 'rgba(214,232,255,0.5)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-h, 0); ctx.lineTo(h, 0); ctx.stroke(); // flap seam
   tape(0, 0, h * 0.5, h * 2.05, 0);
   stampText(tpl.name, -h * 0.55, -h * 0.55, big ? 26 : 15, P.ink);
   // label
@@ -1019,7 +992,7 @@ function drawCarton(inst, cx, cy, cs, dir, t, big = false) {
   if (recent) stampText('✓', h * 0.68, h * 0.5, big ? 18 : 13, P.ok); else if (instBusy(inst)) stampText('~', h * 0.68, h * 0.5, big ? 18 : 13, P.warn);
   ctx.restore();
   ctx.restore();
-  ctx.save(); ctx.translate(cx, cy); ctx.rotate(dir * Math.PI / 2); arrowStamp(h + 9, '#5a3d22'); ctx.restore();
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(dir * Math.PI / 2); arrowStamp(h + 9, P.accent); ctx.restore();
 }
 function instBusy(inst) { for (const k in inst.inbox) if (inst.inbox[k]) return true; for (const e of inst.grid.ents.values()) if (e.items.length || e.outb.length || anyIn(e)) return true; return false; }
 
@@ -1028,7 +1001,7 @@ function drawBoard() {
   const v = curView(), g = curGrid(), inst = curInst(), t = state.t;
   const bw = v.w * v.cs, bh = v.h * v.cs;
   if (!state.view) { // kraft-paper sheet taped on the bench
-    ctx.fillStyle = 'rgba(30,15,5,0.35)'; ctx.fillRect(v.ox - 10, v.oy - 6, bw + 24, bh + 22);
+    ctx.fillStyle = 'rgba(0,10,25,0.35)'; ctx.fillRect(v.ox - 10, v.oy - 6, bw + 24, bh + 22);
     roughRect(v.ox - 14, v.oy - 12, bw + 28, bh + 26, 77); cardFill(P.kraft, P.kraftDark, 1);
     tape(v.ox - 6, v.oy - 6, 60, 18, -0.6); tape(v.ox + bw + 6, v.oy - 6, 60, 18, 0.6);
     tape(v.ox - 6, v.oy + bh + 8, 60, 18, 0.6); tape(v.ox + bw + 6, v.oy + bh + 8, 60, 18, -0.6);
@@ -1040,11 +1013,11 @@ function drawBoard() {
     flap([[v.ox - m * 1.6, v.oy - m * 0.6], [v.ox, v.oy], [v.ox, v.oy + bh], [v.ox - m * 1.6, v.oy + bh + m * 0.6]], '#b4874c');
     flap([[v.ox + bw + m * 1.6, v.oy - m * 0.6], [v.ox + bw, v.oy], [v.ox + bw, v.oy + bh], [v.ox + bw + m * 1.6, v.oy + bh + m * 0.6]], '#b4874c');
     ctx.beginPath(); ctx.rect(v.ox, v.oy, bw, bh); cardFill('#d6b47c', P.cardEdge, 2);
-    const sh = ctx.createLinearGradient(v.ox, v.oy, v.ox, v.oy + 40); sh.addColorStop(0, 'rgba(40,20,5,0.35)'); sh.addColorStop(1, 'rgba(40,20,5,0)');
+    const sh = ctx.createLinearGradient(v.ox, v.oy, v.ox, v.oy + 40); sh.addColorStop(0, 'rgba(0,10,25,0.35)'); sh.addColorStop(1, 'rgba(0,10,25,0)');
     ctx.fillStyle = sh; ctx.fillRect(v.ox, v.oy, bw, 40);
   }
   // pencil grid
-  ctx.strokeStyle = 'rgba(90,70,50,0.35)'; ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(160,200,240,0.25)'; ctx.lineWidth = 1;
   for (let x = 0; x <= v.w; x++) { ctx.beginPath(); ctx.moveTo(v.ox + x * v.cs + (hash(x, 1) - 0.5), v.oy); ctx.lineTo(v.ox + x * v.cs + (hash(x, 2) - 0.5) * 2, v.oy + bh); ctx.stroke(); }
   for (let y = 0; y <= v.h; y++) { ctx.beginPath(); ctx.moveTo(v.ox, v.oy + y * v.cs + (hash(y, 3) - 0.5)); ctx.lineTo(v.ox + bw, v.oy + y * v.cs + (hash(y, 4) - 0.5) * 2); ctx.stroke(); }
   const cc = (e) => [v.ox + (e.x + 0.5) * v.cs, v.oy + (e.y + 0.5) * v.cs];
@@ -1068,33 +1041,33 @@ function drawBoard() {
       const bad = canPlace(tool === 'belt' ? 'belt' : tool, c);
       ctx.globalAlpha = bad ? 0.3 : 0.55;
       if (tool === 'belt') drawBelt({ dir: state.dir, status: 'jam' }, x, y, v.cs, t);
-      else if (tool === 'newbox' || tool.startsWith('copy:')) { ctx.save(); ctx.translate(x, y); ctx.rotate(state.dir * Math.PI / 2); roughRect(-v.cs * 0.42, -v.cs * 0.42, v.cs * 0.84, v.cs * 0.84, 9); cardFill('#c69a5e', P.cardEdge); arrowStamp(v.cs * 0.5, '#5a3d22'); ctx.restore(); }
+      else if (tool === 'newbox' || tool.startsWith('copy:')) { ctx.save(); ctx.translate(x, y); ctx.rotate(state.dir * Math.PI / 2); roughRect(-v.cs * 0.42, -v.cs * 0.42, v.cs * 0.84, v.cs * 0.84, 9); cardFill('#c69a5e', P.cardEdge); arrowStamp(v.cs * 0.5, P.accent); ctx.restore(); }
       else drawMachine(tool, x, y, v.cs, state.dir, null, t);
       ctx.globalAlpha = 1;
       if (bad) { ctx.strokeStyle = P.pencil; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 12, y - 12); ctx.lineTo(x + 12, y + 12); ctx.moveTo(x + 12, y - 12); ctx.lineTo(x - 12, y + 12); ctx.stroke(); }
     }
-    ctx.strokeStyle = state.lastInput === 'key' ? P.ink : 'rgba(59,42,28,0.55)'; ctx.lineWidth = state.lastInput === 'key' ? 3 : 2;
+    ctx.strokeStyle = state.lastInput === 'key' ? P.ink : 'rgba(238,246,255,0.55)'; ctx.lineWidth = state.lastInput === 'key' ? 3 : 2;
     ctx.setLineDash([6, 4]); ctx.strokeRect(v.ox + c.x * v.cs + 2, v.oy + c.y * v.cs + 2, v.cs - 4, v.cs - 4); ctx.setLineDash([]);
   }
 }
 function drawTopBar() {
-  ctx.fillStyle = 'rgba(30,15,5,0.35)'; ctx.fillRect(0, 58, W, 4);
-  roughRect(-6, -6, W + 12, 64, 501); cardFill('#b98b4e', P.cardEdge, 2);
+  ctx.fillStyle = 'rgba(0,10,25,0.35)'; ctx.fillRect(0, 58, W, 4);
+  roughRect(-6, -6, W + 12, 64, 501); cardFill('#143a63', P.cardEdge, 2);
   if (state.view) {
     const inst = curInst(), tpl = tplById(inst.tpl);
     rr(40, 12, 260, 40, 6); ctx.fillStyle = P.cream; ctx.fill(); ctx.strokeStyle = P.cardEdge; ctx.stroke();
     text('‹ Zurück zur Werkbank (Esc)', 170, 32, 17, P.ink, 'center', 'bold');
     stampText(`Werkbank › Kiste ${tpl.name}`, 320, 32, 24, P.ink, -0.01, 'left');
-    const n = tplCopies(tpl); text(n > 1 ? `Vorlage: Änderungen gelten für alle ${n} Exemplare` : 'Vorlage: Kopien ändern sich mit', 760, 32, 15, '#4a3020', 'left');
+    const n = tplCopies(tpl); text(n > 1 ? `Vorlage: Änderungen gelten für alle ${n} Exemplare` : 'Vorlage: Kopien ändern sich mit', 760, 32, 15, '#b9d4f0', 'left');
   } else {
     stampText('KISTENWERK', 40, 32, 30, P.ink, -0.02, 'left');
-    text(hint(), 270, 32, 16, '#3a2414', 'left');
+    text(hint(), 270, 32, 16, '#e2eeff', 'left');
   }
-  { const b = MENU_BTN; rr(b.x, b.y, b.w, b.h, 6); ctx.fillStyle = state.menu ? '#f7efd9' : P.cream; ctx.fill(); ctx.strokeStyle = state.menu ? P.ok : P.cardEdge; ctx.lineWidth = state.menu ? 3 : 1.5; ctx.stroke();
-    for (let i = 0; i < 3; i++) ctx.fillRect(b.x + 14, b.y + 12 + i * 6, 18, 2.5);
+  { const b = MENU_BTN; rr(b.x, b.y, b.w, b.h, 6); ctx.fillStyle = state.menu ? '#1d4c7c' : P.cream; ctx.fill(); ctx.strokeStyle = state.menu ? P.ok : P.cardEdge; ctx.lineWidth = state.menu ? 3 : 1.5; ctx.stroke();
+    ctx.fillStyle = P.ink; for (let i = 0; i < 3; i++) ctx.fillRect(b.x + 14, b.y + 12 + i * 6, 18, 2.5);
     text('Bauteile (B)', b.x + 90, b.y + b.h / 2, 16, P.ink, 'center', 'bold');
     if (state.marks > 0) { ctx.beginPath(); ctx.arc(b.x + b.w - 2, b.y + 4, 13, 0, Math.PI * 2); ctx.fillStyle = P.ok; ctx.fill(); text(String(state.marks), b.x + b.w - 2, b.y + 5, 14, '#fff', 'center', 'bold'); } }
-  text('P: Pause  M: Ton', W - 20, 32, 13, '#4a3020', 'right');
+  text('P: Pause  M: Ton', W - 20, 32, 13, '#b9d4f0', 'right');
 }
 function hint() {
   const wbs = [...state.wb.ents.values()];
@@ -1119,45 +1092,45 @@ function boxHint() {
 function drawPanel() {
   const x = PANEL.x, y = PANEL.y, w = PANEL.w, t = state.t;
   // order clipboard
-  ctx.fillStyle = 'rgba(30,15,5,0.35)'; ctx.fillRect(x + 6, y + 6, w, 244);
-  rr(x, y, w, 244, 6); ctx.fillStyle = '#8f6236'; ctx.fill();
+  ctx.fillStyle = 'rgba(0,10,25,0.35)'; ctx.fillRect(x + 6, y + 6, w, 244);
+  rr(x, y, w, 244, 6); ctx.fillStyle = '#0b2240'; ctx.fill();
   roughRect(x + 10, y + 18, w - 20, 218, 303); ctx.fillStyle = P.cream; ctx.fill(); ctx.strokeStyle = P.pencil; ctx.lineWidth = 1; ctx.stroke();
-  rr(x + w / 2 - 50, y - 6, 100, 26, 5); ctx.fillStyle = '#9aa0a6'; ctx.fill(); ctx.strokeStyle = '#5c6066'; ctx.stroke();
+  rr(x + w / 2 - 50, y - 6, 100, 26, 5); ctx.fillStyle = '#2a65a0'; ctx.fill(); ctx.strokeStyle = '#d6e8ff'; ctx.stroke();
   const o = ORDERS[state.order];
   text('AUFTRAG', x + 28, y + 42, 16, P.pencil, 'left', 'bold');
   text(`${Math.min(state.order + 1, ORDERS.length)} / ${ORDERS.length}`, x + w - 28, y + 42, 16, P.pencil, 'right', 'bold');
   if (o) {
     drawItem(o.item, x + 66, y + 100, 58);
     text(`${tune[o.n]} × ${ITEMS[o.item].name}`, x + 120, y + 86, 30, P.ink, 'left', 'bold');
-    text(`geliefert: ${state.delivered} / ${tune[o.n]}`, x + 120, y + 118, 18, '#4a3020', 'left');
+    text(`geliefert: ${state.delivered} / ${tune[o.n]}`, x + 120, y + 118, 18, '#b9d4f0', 'left');
     const recent = state.deliverTimes.filter(s => s > state.t - tune.rate_window).length;
     const span = Math.min(tune.rate_window, Math.max(1, state.t - state.orderStart));
-    text(`Tempo: ${(recent * 60 / span).toFixed(1)} / min`, x + 120, y + 144, 16, '#4a3020', 'left');
+    text(`Tempo: ${(recent * 60 / span).toFixed(1)} / min`, x + 120, y + 144, 16, '#b9d4f0', 'left');
     // progress stamps
     const n = tune[o.n], k = Math.min(n, 20), sz = Math.min(18, (w - 60) / k);
     for (let i = 0; i < k; i++) {
       const filled = state.delivered >= Math.ceil((i + 1) * n / k);
       const px = x + 30 + i * sz + sz / 2, py = y + 182;
-      if (filled) drawItem(o.item, px, py, sz * 0.9); else { ctx.strokeStyle = 'rgba(123,102,80,0.6)'; ctx.setLineDash([2, 2]); ctx.strokeRect(px - sz * 0.4, py - sz * 0.4, sz * 0.8, sz * 0.8); ctx.setLineDash([]); }
+      if (filled) drawItem(o.item, px, py, sz * 0.9); else { ctx.strokeStyle = 'rgba(143,180,217,0.6)'; ctx.setLineDash([2, 2]); ctx.strokeRect(px - sz * 0.4, py - sz * 0.4, sz * 0.8, sz * 0.8); ctx.setLineDash([]); }
     }
     const nextUnlock = o.unlock.length ? 'Belohnung: ' + o.say : o.say;
-    text(nextUnlock, x + 28, y + 214, 14, '#4a3020', 'left');
+    text(nextUnlock, x + 28, y + 214, 14, '#b9d4f0', 'left');
   } else {
     stampText('Alles erledigt!', x + w / 2, y + 110, 34, P.ok, -0.06);
-    text('Baue frei weiter oder optimiere deine Kisten.', x + w / 2, y + 160, 16, '#4a3020');
+    text('Baue frei weiter oder optimiere deine Kisten.', x + w / 2, y + 160, 16, '#b9d4f0');
   }
   for (let i = 0; i < state.order && i < ORDERS.length; i++) stampText('✓', x + 30 + i * 16, y + 62, 13, P.ok);
   if (state.stampFx) { const a = Math.min(1, state.stampFx.t); ctx.globalAlpha = a; stampText(state.stampFx.text, x + w / 2, y + 120, 28, P.ok, -0.12); ctx.globalAlpha = 1; }
 
   // shelf of templates (Kisten-Regal)
   const sy = y + 262;
-  ctx.fillStyle = 'rgba(30,15,5,0.35)'; ctx.fillRect(x + 6, sy + 6, w, 140);
+  ctx.fillStyle = 'rgba(0,10,25,0.35)'; ctx.fillRect(x + 6, sy + 6, w, 140);
   roughRect(x, sy, w, 140, 404); cardFill('#b48450', P.cardEdge, 2);
   stampText('KISTEN-REGAL', x + 14, sy + 18, 16, P.ink, 0, 'left');
-  if (!state.templates.length) text(state.unlocked.has('newbox') ? 'Noch leer. Neue Kiste liegt auf Platz 4 (oder B: Menü).' : 'Kommt mit Auftrag 1.', x + 14, sy + 60, 15, '#3a2414', 'left');
+  if (!state.templates.length) text(state.unlocked.has('newbox') ? 'Noch leer. Neue Kiste liegt auf Platz 4 (oder B: Menü).' : 'Kommt mit Auftrag 1.', x + 14, sy + 60, 15, '#e2eeff', 'left');
   for (const row of shelfRows()) {
     const tpl = row.tpl, sel = state.tool === 'copy:' + tpl.id;
-    rr(row.x, row.y, row.w, row.h, 5); ctx.fillStyle = sel ? '#f7efd9' : 'rgba(243,232,208,0.85)'; ctx.fill();
+    rr(row.x, row.y, row.w, row.h, 5); ctx.fillStyle = sel ? '#1d4c7c' : 'rgba(20,58,99,0.9)'; ctx.fill();
     ctx.strokeStyle = sel ? P.ok : P.cardEdge; ctx.lineWidth = sel ? 3 : 1; ctx.stroke();
     roughRect(row.x + 8, row.y + 3, 25, 25, tpl.id); cardFill('#c69a5e', P.cardEdge); stampText(tpl.name, row.x + 20, row.y + 15, 13, P.ink);
     text('→', row.x + 48, row.y + 15, 16, P.pencil);
@@ -1190,15 +1163,15 @@ function describe(e, inst) {
   return null;
 }
 function drawInfo(x, y, w, h) {
-  rr(x, y, w, h, 5); ctx.fillStyle = 'rgba(243,232,208,0.92)'; ctx.fill(); ctx.strokeStyle = P.cardEdge; ctx.lineWidth = 1; ctx.stroke();
+  rr(x, y, w, h, 5); ctx.fillStyle = 'rgba(16,47,82,0.95)'; ctx.fill(); ctx.strokeStyle = P.cardEdge; ctx.lineWidth = 1; ctx.stroke();
   const c = state.hover, g = curGrid();
   const e = c ? g.ents.get(key(c.x, c.y)) : null;
   const d = describe(e, curInst());
-  if (state.toast) { text(state.toast.text, x + w / 2, y + h / 2, 18, '#7a5a10', 'center', 'bold'); return; }
-  if (d) { text(d[0], x + 12, y + 18, 14, P.ink, 'left', 'bold'); text(d[1], x + 12, y + 40, 14, '#4a3020', 'left'); }
+  if (state.toast) { text(state.toast.text, x + w / 2, y + h / 2, 18, '#ffd36a', 'center', 'bold'); return; }
+  if (d) { text(d[0], x + 12, y + 18, 14, P.ink, 'left', 'bold'); text(d[1], x + 12, y + 40, 14, '#b9d4f0', 'left'); }
   else if (state.view) text(boxHint(), x + 12, y + h / 2, 15, P.ink, 'left');
   else if (state.tool) text(state.tool === 'remove' ? 'Abriss: klicke ein Teil an' : 'R: drehen · Q / Esc: Werkzeug weglegen', x + 12, y + h / 2, 15, P.ink, 'left');
-  else text('Zeige auf ein Teil für Details.', x + 12, y + h / 2, 15, '#4a3020', 'left');
+  else text('Zeige auf ein Teil für Details.', x + 12, y + h / 2, 15, '#b9d4f0', 'left');
 }
 function drawToolbar() {
   const t = state.t;
@@ -1210,14 +1183,14 @@ function drawToolbar() {
     const fineHere = id && MACH[id] && MACH[id].fine && !state.view;
     const target = state.menu && (state.menuPick || state.menuDrag) && slotAt(state.mouse) === i;
     const yy = sel ? y - 8 : y;
-    ctx.fillStyle = 'rgba(30,15,5,0.35)'; ctx.fillRect(x + 5, y + 6, TB.w, TB.h);
+    ctx.fillStyle = 'rgba(0,10,25,0.35)'; ctx.fillRect(x + 5, y + 6, TB.w, TB.h);
     roughRect(x, yy, TB.w, TB.h, 600 + i);
-    ctx.fillStyle = !id ? 'rgba(243,232,208,0.35)' : locked ? '#d9ccb2' : P.cream; ctx.fill();
+    ctx.fillStyle = !id ? 'rgba(16,47,82,0.35)' : locked ? '#0c2440' : P.cream; ctx.fill();
     ctx.strokeStyle = sel || target ? P.ok : P.cardEdge; ctx.lineWidth = sel || target ? 3 : 1.5;
     if (!id) ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
     stampText(String(i + 1), x + 14, yy + 16, 16, P.pencil);
     const cx = x + TB.w / 2, cy = yy + 64;
-    if (!id) { text(state.menu ? 'hier ablegen' : 'frei', cx, cy, 16, '#3a2414', 'center', 'bold'); text(state.menu ? '' : 'Klick: Menü', cx, yy + 116, 13, '#3a2414'); continue; }
+    if (!id) { text(state.menu ? 'hier ablegen' : 'frei', cx, cy, 16, '#e2eeff', 'center', 'bold'); text(state.menu ? '' : 'Klick: Menü', cx, yy + 116, 13, '#e2eeff'); continue; }
     if (sel) tape(x + TB.w / 2, yy + 2, 50, 14, 0.05);
     ctx.globalAlpha = locked ? 0.35 : (fineHere ? 0.55 : 1);
     drawToolIcon(id, cx, cy, 64, t);
@@ -1228,27 +1201,27 @@ function drawToolbar() {
     }
     text(toolName(id), cx, yy + 116, 17, locked ? P.pencil : P.ink, 'center', 'bold');
     if (locked) { const oi = ORDERS.findIndex(o => o.unlock.includes(id)); text(`ab Auftrag ${oi + 2}`, cx, yy + 138, 12, P.pencil); }
-    else if (fineHere) text('nur in Kisten', cx, yy + 138, 12, '#7a5a10', 'center', 'bold');
+    else if (fineHere) text('nur in Kisten', cx, yy + 138, 12, '#ffd36a', 'center', 'bold');
     else if (sel && id !== 'remove' && id !== 'newbox') { ctx.save(); ctx.translate(cx, yy + 138); ctx.rotate(state.dir * Math.PI / 2); arrowStamp(10, P.ok); ctx.restore(); text('R', cx + 26, yy + 138, 12, P.pencil); }
   }
   if (state.tool && state.tool.startsWith('copy:') && !state.menu) {
     const tpl = tplById(Number(state.tool.slice(5)));
-    if (tpl) text(`Kopie von Kiste ${tpl.name}: auf ein freies Feld klicken · R: drehen`, PANEL.x + PANEL.w, TB.y - 12, 14, P.cream, 'right', 'bold');
+    if (tpl) text(`Kopie von Kiste ${tpl.name}: auf ein freies Feld klicken · R: drehen`, PANEL.x + PANEL.w, TB.y - 12, 14, P.ink, 'right', 'bold');
   }
 }
 function drawMenu() {
   const m = MENU, t = state.t;
-  ctx.fillStyle = 'rgba(40,22,10,0.45)'; ctx.fillRect(0, 62, W, TB.y - 70);
-  ctx.fillStyle = 'rgba(30,15,5,0.4)'; ctx.fillRect(m.x + 8, m.y + 8, m.w, m.h);
+  ctx.fillStyle = 'rgba(0,10,25,0.45)'; ctx.fillRect(0, 62, W, TB.y - 70);
+  ctx.fillStyle = 'rgba(0,10,25,0.4)'; ctx.fillRect(m.x + 8, m.y + 8, m.w, m.h);
   roughRect(m.x, m.y, m.w, m.h, 4242); ctx.fillStyle = P.cream; ctx.fill(); ctx.strokeStyle = P.cardEdge; ctx.lineWidth = 2; ctx.stroke();
   tape(m.x + 40, m.y + 4, 70, 18, -0.3); tape(m.x + m.w - 40, m.y + 4, 70, 18, 0.3);
   stampText('BAUTEILE', m.x + 24, m.y + 30, 26, P.ink, -0.01, 'left');
-  text('Ziehe ein Bauteil in die Leiste unten (oder: anklicken, dann einen Platz anklicken). Rechtsklick auf einen Platz leert ihn. B / Esc: schließen', m.x + 190, m.y + 30, 14, '#4a3020', 'left');
+  text('Ziehe ein Bauteil in die Leiste unten (oder: anklicken, dann einen Platz anklicken). Rechtsklick auf einen Platz leert ihn. B / Esc: schließen', m.x + 190, m.y + 30, 14, '#b9d4f0', 'left');
   for (const c of menuCards()) {
     if (c.title) { text(c.title, c.x, c.y, 16, P.pencil, 'left', 'bold'); if (c.title === 'Deine Kisten' && !state.templates.length) text('noch keine – baue eine Kiste (Neue Kiste)', c.x, c.y + 70, 15, P.pencil, 'left'); continue; }
     const id = c.id, isCopy = id.startsWith('copy:'), locked = !isCopy && !state.unlocked.has(id);
     const picked = state.menuPick === id, slot = state.hotbar.indexOf(id);
-    rr(c.x, c.y, c.w, c.h, 6); ctx.fillStyle = picked ? '#f7efd9' : locked ? '#e4d8c0' : '#f8f0dc'; ctx.fill();
+    rr(c.x, c.y, c.w, c.h, 6); ctx.fillStyle = picked ? '#1d4c7c' : locked ? '#0c2440' : '#143a63'; ctx.fill();
     ctx.strokeStyle = picked ? P.ok : P.cardEdge; ctx.lineWidth = picked ? 3 : 1; ctx.stroke();
     ctx.globalAlpha = locked ? 0.4 : 1; drawToolIcon(id, c.x + c.w / 2, c.y + 46, 60, t); ctx.globalAlpha = 1;
     text(toolName(id), c.x + c.w / 2, c.y + c.h - 24, 14, P.ink, 'center', 'bold');
@@ -1262,12 +1235,12 @@ function drawUpgrades() {
   text(`Marken: ${state.marks}`, x0 + 446, MENU.y + 72, 18, P.ink, 'right', 'bold');
   for (const r of upRows()) {
     const id = r.u.id, lv = state.up[id], max = lv >= tune.up_levels, cost = max ? 0 : upCost(id), can = !max && state.marks >= cost;
-    rr(r.x, r.y, r.w, r.h, 6); ctx.fillStyle = '#f8f0dc'; ctx.fill(); ctx.strokeStyle = can ? P.ok : P.cardEdge; ctx.lineWidth = can ? 2.5 : 1; ctx.stroke();
+    rr(r.x, r.y, r.w, r.h, 6); ctx.fillStyle = '#143a63'; ctx.fill(); ctx.strokeStyle = can ? P.ok : P.cardEdge; ctx.lineWidth = can ? 2.5 : 1; ctx.stroke();
     text(r.u.name, r.x + 14, r.y + 22, 17, P.ink, 'left', 'bold');
-    for (let i = 0; i < tune.up_levels; i++) { rr(r.x + 14 + i * 22, r.y + 38, 16, 16, 3); ctx.fillStyle = i < lv ? P.ok : '#e4d8c0'; ctx.fill(); ctx.strokeStyle = P.cardEdge; ctx.lineWidth = 1; ctx.stroke(); }
-    text(max ? `jetzt: ${r.u.what(lv)}` : `${r.u.what(lv)} → ${r.u.what(lv + 1)}`, r.x + 14, r.y + 78, 15, '#4a3020', 'left');
+    for (let i = 0; i < tune.up_levels; i++) { rr(r.x + 14 + i * 22, r.y + 38, 16, 16, 3); ctx.fillStyle = i < lv ? P.ok : '#0c2440'; ctx.fill(); ctx.strokeStyle = P.cardEdge; ctx.lineWidth = 1; ctx.stroke(); }
+    text(max ? `jetzt: ${r.u.what(lv)}` : `${r.u.what(lv)} → ${r.u.what(lv + 1)}`, r.x + 14, r.y + 78, 15, '#b9d4f0', 'left');
     const bx = r.x + r.w - 136, by = r.y + 28;
-    rr(bx, by, 122, 44, 6); ctx.fillStyle = max ? '#e4d8c0' : can ? '#dcebd2' : '#efe4cc'; ctx.fill(); ctx.strokeStyle = P.cardEdge; ctx.lineWidth = 1.5; ctx.stroke();
+    rr(bx, by, 122, 44, 6); ctx.fillStyle = max ? '#0c2440' : can ? '#1d5a4c' : '#143a63'; ctx.fill(); ctx.strokeStyle = P.cardEdge; ctx.lineWidth = 1.5; ctx.stroke();
     text(max ? 'ausgebaut' : `${cost} Marke${cost > 1 ? 'n' : ''}`, bx + 61, by + 18, 15, max || can ? P.ink : P.pencil, 'center', 'bold');
     if (!max) text(`Klick / ${r.u.key.slice(3)}`, bx + 61, by + 35, 11, P.pencil);
   }
@@ -1290,11 +1263,11 @@ function drawTitle() {
   ctx.drawImage(woodBg, 0, 0, W, H);
   const t = state ? state.t : 0;
   // a big carton with the name
-  ctx.fillStyle = 'rgba(30,15,5,0.4)'; ctx.fillRect(W / 2 - 330, 76, 680, 220);
+  ctx.fillStyle = 'rgba(0,10,25,0.4)'; ctx.fillRect(W / 2 - 330, 76, 680, 220);
   roughRect(W / 2 - 340, 64, 680, 220, 9001); cardFill('#c69a5e', P.cardEdge, 3);
   tape(W / 2, 174, 70, 226, 0);
   stampText('KISTENWERK', W / 2, 150, 92, P.ink, -0.03);
-  text('Bau Ketten in Kisten. Jede fertige Kiste wird eine neue Maschine.', W / 2, 238, 22, '#3a2414');
+  text('Bau Ketten in Kisten. Jede fertige Kiste wird eine neue Maschine.', W / 2, 238, 22, '#e2eeff');
   // a little demo row: items into a box, a gear out
   const y = 352, ph = (t * 0.6) % 1;
   drawItem('erz', W / 2 - 220 + ph * 60, y, 26); drawItem('kohle', W / 2 - 160 + ph * 60, y, 26);
@@ -1323,12 +1296,12 @@ function drawResults() {
     `Felder in allen Vorlagen: ${state.templates.reduce((s, t) => s + tplCellsUsed(t), 0)}`,
   ];
   lines.forEach((l, i) => text(l, W / 2, 280 + i * 36, 22, P.ink));
-  text('Enter: weiterbauen · R: neu beginnen', W / 2, 480, 20, '#4a3020', 'center', 'bold');
+  text('Enter: weiterbauen · R: neu beginnen', W / 2, 480, 20, '#b9d4f0', 'center', 'bold');
 }
 function drawFigures() {
   ctx.drawImage(woodBg, 0, 0, W, H);
   const t = state.t;
-  const row = (y, list) => list.forEach(([label, fn], i) => { const x = 110 + i * 150; fn(x, y); text(label, x, y + 52, 16, P.cream, 'center', 'bold'); });
+  const row = (y, list) => list.forEach(([label, fn], i) => { const x = 110 + i * 150; fn(x, y); text(label, x, y + 52, 16, P.ink, 'center', 'bold'); });
   row(110, ITEM_ORDER.map(k => [ITEMS[k].name, (x, y) => drawItem(k, x, y, 46)]));
   row(270, [...Object.keys(MACH), 'verteiler'].map(k => [MACH[k] ? MACH[k].name : 'Verteiler', (x, y) => drawMachine(k, x, y, 90, 0, null, t)])
     .concat([['steht (Umriss)', (x, y) => drawMachine('ofen', x, y, 90, 0, { status: 'nofuel', x: 1, y: 1, inb: {}, fuel: 0, prog: 0 }, t)]]));
@@ -1339,7 +1312,7 @@ function drawFigures() {
     ['Kiste (außen)', (x, y) => drawCarton({ tpl: -1, anim: 0, lastOut: t, inbox: {}, grid: { ents: new Map() } }, x, y, 90, 0, t, true)],
     ['Band', (x, y) => drawBelt({ dir: 0, status: 'run' }, x, y, 90, t)],
   ]);
-  stampText('Figuren', W / 2, 640, 30, P.cream);
+  stampText('Figuren', W / 2, 640, 30, P.ink);
 }
 
 // ---- Loop: fixed step, frame time clamped ---------------------------------------------

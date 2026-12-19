@@ -18,6 +18,7 @@ Das mit den Mikro-Logistik mit Treibstoff können wir trotzdem machen
 After play: Auf der Werkbank sollte ein Rand sein wo man die vorhanden Kisten sind um sie auf die Werkbank zu platzieren, die Fließbänder sollte man auch splitten können
 After play: Ich würde lieber eine schnellauswähl leiste haben die man frei wählen kann das man ein Menü hat wo alle Bauteile aufgelistet sind die man in die schnell leiste legen kann
 After play: Update sollte es auch geben das Fließbänder schneller laufen resoursen kommen mehr raus, das Treibstoff mehr bringt
+After play: der Pappe Look find ich doch nicht so gut, da es so kindlich aussieht (gewählt: Technische Blaupause)
 
 Gewählt: Konzept „Kistenwerk“, Gefühl „Gemütliches Tüfteln“, Bildrichtung „Pappe & Stempel“, Plattform PC. Ganzes Konzept: design/gdd/game-concept.md
 
@@ -34,7 +35,7 @@ Gewählt: Konzept „Kistenwerk“, Gefühl „Gemütliches Tüfteln“, Bildric
 **Intent:** soft or no failure *(you said: „Fehler sind sichtbar, nie bestrafend“)*
 
 ## Look and references
-- Look: „Pappe & Stempel“: alles sieht aus wie am Küchentisch aus Pappe, Klebeband und Stempelkissen gebastelt. Werkbank = Holztisch mit warmem Licht von oben links; Kisten = Pappkartons mit Klebestreifen und Etikett, innen die Kartoninnenseite mit aufgezeichnetem Bleistift-Raster. Palette: Grundwelt Packpapier-Braun, Creme, Holz (neutral); Ressourcen tragen Stempelfarbe *und* eigene Form (Erz = blaues Quadrat, Kohle = schwarzes Dreieck, Holz = grüner Kreis-Stempel mit Jahresring, Barren/Bretter/Zahnräder als eigene Stempelformen); Status: grünes „✓“, gelbes „~“, kein Rot. Unfertiges/stehendes ist Umriss, laufendes ist ausgefüllt. Signatur: der Kisten-„Plopp“ beim Zuklappen und das gestempelte Etikett. Every figure drawn, no emoji, no plain circles.
+- Look: „Technische Blaupause“ (seit 2026-12-19, ersetzt „Pappe & Stempel“, das Niklas zu kindlich fand): saubere weiß-blaue Linien auf dunkelblauem Konstruktionspapier mit feinem Raster, Beschriftung in Schreibmaschinenschrift. Maschinen, Bänder, Kisten und Karten sind gezeichnete Bauteile mit klaren Umrissen. Farbe tragen nur Ressourcen (eigene Farbe *und* Form: Erz blau, Kohle grau, Holz grün, Barren hell, Brett orange, Zahnrad türkis, Stab gelb) und Status (grünes „✓“, gelbes „~“, kein Rot); die Ofenglut ist der einzige warme Akzent. Stehendes ist gestrichelter Umriss. Every figure drawn, no emoji, no plain circles.
 - References: Alchemy Factory (kompakte, lange Fabrikstrecken), Factorio (Ketten, Bänder, Optimierungslust), Satisfactory (Freude am Wachsen), Sandustry (gemütlicher Fabrik-Ton), Opus Magnum (Effizienz auf kleiner Fläche).
 - View: 2D · Camera: static von oben; Werkbank und jede Kiste passen ganz ins Fenster.
 
