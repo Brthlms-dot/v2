@@ -92,6 +92,8 @@ Am Anfang baut man kleine Fabriken, um die Grundrohstoffe zu bekommen, mit denen
 - **Eine Kisten-Kopie kostet, was in ihr verbaut ist.** Kleine, gute Kisten sind billiger zu kopieren (Säule *Effizienz, die man sieht*).
 - **Abreißen gibt alles zurück, Rückgängig ist kostenlos** (Säule *Fehler sind sichtbar, nie bestrafend*).
 - **Lager:** eine der Schrank-Schubladen zeigt die Bestände.
+- **Rohstoff-Quellen kosten auch Material** (Niklas: „Bezahlen kann man ja mit material für die Sachen die man baut und Updates mit mark“). Von jedem Grundrohstoff steht am Start eine Quelle gratis. Jede weitere Quelle desselben Rohstoffs wird teurer (steigende Kosten), damit man nicht überall Quellen hinstellt und das Material sich nicht hochschaukelt.
+- **Grundregel Währung:** Alles, was man baut (Bänder, Maschinen, Quellen, Regale, Kisten-Kopien), kostet Material. Verbesserungen kosten Marken aus Aufträgen.
 
 ---
 
