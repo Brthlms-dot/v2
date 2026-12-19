@@ -1,0 +1,38 @@
+# Kistenwerk workbench, meters, Z-up. Work mat holds the 11 x 7 grid (cell 0.12 m).
+cell = 0.12
+gw = 11
+gh = 7
+mw = gw * cell
+mh = gh * cell
+tw = 1.70
+td = 1.10
+th = 0.06
+H = 0.90
+ztop = H - th
+
+
+# top: 7 planks with small chamfered gaps
+pw = td / 7
+planks = [box(tw, pw - 0.004, th, at=(0, -td / 2 + pw / 2 + i * pw, ztop + th / 2)) | bevel(top_rim, 0.004) for i in range(7)] | mat("oak_top", color=(0.66, 0.45, 0.27), roughness=0.7)
+# work mat inset on top, slight raised border frame
+work_mat = box(mw + 0.04, mh + 0.04, 0.006, at=(0, 0.02, H + 0.003)) | mat("felt_green", color=(0.24, 0.36, 0.29), roughness=0.95)
+_lx = [box(0.003, mh, 0.0015, at=(-mw / 2 + i * cell, 0.02, H + 0.0063)) for i in range(gw + 1)]
+_ly = [box(mw, 0.003, 0.0015, at=(0, 0.02 - mh / 2 + j * cell, H + 0.0063)) for j in range(gh + 1)]
+grid_lines = _lx + _ly | mat("grid_chalk", color=(0.70, 0.80, 0.72), roughness=0.9)
+# brass corner plates on the mat
+corners = [box(0.05, 0.05, 0.003, at=(sx * (mw / 2 + 0.005), 0.02 + sy * (mh / 2 + 0.005), H + 0.0075)) for (sx, sy) in [(-1, -1), (1, -1), (-1, 1), (1, 1)]] | mat("brass", color=(0.83, 0.64, 0.30), metallic=0.9, roughness=0.3)
+# legs, apron, stretchers, lower shelf
+lx = tw / 2 - 0.08
+ly = td / 2 - 0.08
+legs = [box(0.08, 0.08, ztop, at=(sx * lx, sy * ly, ztop / 2)) | bevel(vertical, 0.008) for (sx, sy) in [(-1, -1), (1, -1), (-1, 1), (1, 1)]] | mat("oak_legs", color=(0.42, 0.27, 0.15), roughness=0.7)
+apron = [box(2 * lx, 0.03, 0.12, at=(0, sy * ly, ztop - 0.06)) for sy in [-1, 1]] + [box(0.03, 2 * ly, 0.12, at=(sx * lx, 0, ztop - 0.06)) for sx in [-1, 1]] | mat("oak_apron", color=(0.48, 0.31, 0.18), roughness=0.7)
+shelf = box(2 * lx + 0.06, 2 * ly + 0.06, 0.025, at=(0, 0, 0.16)) | mat("oak_shelf", color=(0.55, 0.37, 0.22), roughness=0.7)
+# drawer in the front apron with a brass pull
+drawer = box(0.50, 0.02, 0.09, at=(0.35, -ly - 0.025, ztop - 0.06)) | bevel(all, 0.004) | mat("oak_drawer", color=(0.60, 0.41, 0.24), roughness=0.7)
+pull = arc_tube(center=(0, 0, 0), rx=0.04, rz=0.015, start=-90, end=90, r=0.006) | rot(90, 0, 0) | move(0.35, -ly - 0.04, ztop - 0.06) | mat("brass", color=(0.83, 0.64, 0.30), metallic=0.9, roughness=0.3)
+# back board with a tool rail (pegs) behind the work area
+backboard = box(tw, 0.03, 0.32, at=(0, td / 2 - 0.015, H + 0.16)) | bevel(top_rim, 0.006) | mat("oak_back", color=(0.50, 0.33, 0.19), roughness=0.7)
+pegs = [cyl(0.008, 0.05, axis=y, at=(-0.7 + i * 0.14, td / 2 - 0.05, H + 0.24)) for i in range(11)] | mat("brass", color=(0.83, 0.64, 0.30), metallic=0.9, roughness=0.3)
+# vise block on the left front corner
+vise = box(0.14, 0.10, 0.07, at=(-tw / 2 + 0.11, -td / 2 + 0.03, H + 0.035)) | bevel(all, 0.006) | mat("iron", color=(0.33, 0.33, 0.35), metallic=0.8, roughness=0.45)
+screw = cyl(0.01, 0.12, axis=y, at=(-tw / 2 + 0.11, -td / 2 - 0.06, H + 0.035)) | mat("iron", color=(0.33, 0.33, 0.35), metallic=0.8, roughness=0.45)
