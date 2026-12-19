@@ -95,6 +95,17 @@ Kein Spieluhr-Teil entsteht aus nur einem Material: Das Gehäuse braucht Holz un
 
 Jedes Lied ist eine eigene, ruhige Melodie (Original-Kompositionen, keine bekannten Stücke).
 
+### Lategame: Der Uhrwerk-Automat (Niklas' Idee, 2026-12-19)
+
+Niklas: „Oder kann man auf die Fantasie Schiene gehen und man macht einen Roboter in einem Uhrwerk Stil als lategame“.
+
+Nach den Spieluhren wird die Werkstatt fantastischer: Das große Endziel ist ein **Uhrwerk-Automat**, ein mannshoher Roboter aus Messing, Stahl, Glas und Porzellan, der neben der Werkbank Stück für Stück entsteht. Er bündelt alles Gelernte: Uhrwerke und Federn als Antrieb, Glaslinsen als Augen, ein Porzellangesicht, Samt in den Gelenken. Wie die Spieluhr hat er **Bauteil-Plätze** (Rumpf, Kopf, Arme, Beine, Herz-Uhrwerk); jedes eingesetzte Teil erweckt ihn ein Stück mehr zum Leben (erst tickt das Herz, dann öffnen sich die Augen, dann bewegt er die Arme). Ist er fertig, steht er auf und spielt die Lieder aller Spieluhren.
+
+- **Einordnung:** nach Kapitel 3, als Kapitel 4 bzw. Lategame; gehört zur vollen Vision, nicht zum MVP.
+- **Fantasie, aber leise:** keine Magie-Effekte, sondern „was wäre, wenn Uhrmacher zaubern könnten“. Der Look bleibt die alte Werkstatt.
+- **Offene Ideen:** neue Rohstoffe für das Lategame (z. B. ein seltenes, schimmerndes Metall für das Herz-Uhrwerk); ob der fertige Automat danach in der Werkstatt hilft.
+
+
 ---
 
 ## Bauen kostet Material (Niklas' Idee, 2026-12-19)
