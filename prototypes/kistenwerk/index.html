@@ -32,7 +32,7 @@ const FONT = '"Trebuchet MS", Verdana, sans-serif';
 const TITLE = 'Kistenwerk';
 const CONTROLS = [
   'Maus: Linksklick setzt · Ziehen legt Band · Rechtsklick hebt auf',
-  '1–7: Werkzeuge · 8: Neue Kiste · X: Abriss · R: drehen',
+  '1–9: Schnellleiste · B: Bauteile-Menü · X: Abriss · R: drehen',
   'Doppelklick / E: in eine Kiste steigen · Esc: zurück zur Werkbank',
   'Pfeiltasten + Leertaste: setzen ohne Maus · Strg+Z: rückgängig',
   'P: Pause · M: Ton aus',
@@ -125,8 +125,10 @@ const opp = d => (d + 2) % 4;
 const key = (x, y) => x + ',' + y;
 
 // Layout
-const WB = { w: 11, h: 7, cs: 58, ox: 58, oy: 74 };
-const TRAY = { x: 58, y: 74 + 7 * 58 + 12, w: 11 * 58, h: 48, slot: 66 }; // Kisten-Rand: the bench's edge where finished boxes wait
+const WB = { w: 11, h: 7, cs: 64, ox: 40, oy: 76 };
+const MENU = { x: 60, y: 84, w: 1160, h: 452, card: 104, gap: 10 }; // Bauteil-Menü
+const MENU_BTN = { x: 1000, y: 12, w: 150, h: 38 };
+const HOTBAR_N = 9;
 const BOX = { w: 8, h: 8, cs: 56, ox: 40 + (11 * 64 - 8 * 56) / 2, oy: 76 };
 const INPORTS = [[0, 1], [0, 3], [0, 5]], OUTPORT = [7, 3];
 const SOURCES = [[0, 1, 'erz'], [0, 2, 'kohle'], [0, 4, 'erz'], [0, 5, 'holz']];
@@ -154,6 +156,7 @@ canvas.addEventListener('pointermove', e => { const p = toLogical(e); pointerQ.p
 addEventListener('pointerup', e => { const p = toLogical(e); pointerQ.push({ t: 'up', ...p }); });
 canvas.addEventListener('dblclick', e => { const p = toLogical(e); pointerQ.push({ t: 'dbl', ...p }); });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('keydown', e => { if (e.code === 'Tab') e.preventDefault(); });
 addEventListener('blur', () => down.clear());
 
 // ---- Audio: started on first input, mute on M --------------------------------------------
@@ -362,7 +365,7 @@ function deliver(type) {
   if (state.delivered >= tune[o.n]) {
     const took = state.t - state.orderStart;
     state.orderLog.push({ item: o.item, n: tune[o.n], took });
-    o.unlock.forEach(u => state.unlocked.add(u));
+    o.unlock.forEach(u => { state.unlocked.add(u); autoSlot(u); });
     state.stampFx = { text: o.say, t: 2.2 };
     events.push({ type: 'order', i: state.order, took });
     sfx.order();
@@ -441,7 +444,7 @@ function placeAt(c, tool, dir) {
   if (why) { state.toast = { text: why, t: 1.4 }; sfx.nope(); return false; }
   pushUndo();
   if (tool === 'newbox') {
-    const tpl = makeTemplate(), inst = makeInst(tpl.id); inst.born = state.t;
+    const tpl = makeTemplate(), inst = makeInst(tpl.id); inst.born = state.t; autoSlot('copy:' + tpl.id);
     setRec(c, { kind: 'box', dir, instId: inst.id });
     state.stats.boxes++;
     sfx.place(); enterBox(inst.id); state.tool = null; return true;
@@ -521,6 +524,7 @@ function reset() {
     order: 0, delivered: 0, deliverTimes: [], orderStart: 0, orderLog: [], stock: {},
     undo: [], dragging: null, toast: null, stampFx: null, popFx: null, basketPulse: 0,
     finished: false, pendingResults: 0, stats: { boxes: 0, copies: 0 },
+    hotbar: ['belt', 'ofen', 'verteiler', 'newbox', 'remove', null, null, null, null], menu: false, menuDrag: null, menuPick: null,
   };
   state.wb = makeWorkbench();
 }
@@ -530,27 +534,66 @@ function hoverCell(p) {
   const x = Math.floor((p.x - v.ox) / v.cs), y = Math.floor((p.y - v.oy) / v.cs);
   return x >= 0 && y >= 0 && x < v.w && y < v.h ? { x, y } : null;
 }
-function toolAt(p) {
-  for (let i = 0; i < TOOLS.length; i++) {
+function slotAt(p) { // index of the quick bar slot under p
+  if (!p) return -1;
+  for (let i = 0; i < HOTBAR_N; i++) {
     const x = TB.x + i * (TB.w + TB.gap);
-    if (p.x >= x && p.x < x + TB.w && p.y >= TB.y && p.y < TB.y + TB.h) return TOOLS[i];
+    if (p.x >= x && p.x < x + TB.w && p.y >= TB.y - 8 && p.y < TB.y + TB.h) return i;
   }
-  return null;
+  return -1;
+}
+function toolName(id) {
+  if (!id) return '';
+  if (id.startsWith('copy:')) { const t = tplById(Number(id.slice(5))); return t ? 'Kiste ' + t.name : '?'; }
+  const t = TOOLS.find(x => x.id === id); return t ? t.name : id;
+}
+function toolValid(id) { return !id || !id.startsWith('copy:') || !!tplById(Number(id.slice(5))); }
+function catalog() { // every part in the menu, by section
+  return [
+    ['Bauen', ['belt', 'verteiler', 'newbox', 'remove']],
+    ['Maschinen', ['ofen', 'saege', 'presse', 'drehbank', 'montage']],
+    ['Deine Kisten', state.templates.map(t => 'copy:' + t.id)],
+  ];
+}
+function menuCards() {
+  const out = []; let y = MENU.y + 56;
+  for (const [title, ids] of catalog()) {
+    out.push({ title, x: MENU.x + 24, y });
+    ids.forEach((id, i) => out.push({ id, x: MENU.x + 24 + i * (MENU.card + MENU.gap), y: y + 16, w: MENU.card, h: MENU.card + 14 }));
+    y += MENU.card + 52;
+  }
+  return out;
+}
+function menuCardAt(p) { return menuCards().find(c => c.id && p.x >= c.x && p.x < c.x + c.w && p.y >= c.y && p.y < c.y + c.h); }
+function putInSlot(id, i) {
+  const old = state.hotbar.indexOf(id);
+  if (old >= 0 && old !== i) state.hotbar[old] = state.hotbar[i]; // swap, so nothing doubles
+  state.hotbar[i] = id; sfx.place();
+  state.toast = { text: `${toolName(id)} liegt auf Platz ${i + 1}`, t: 1.4 };
+}
+function autoSlot(id) { if (state.hotbar.includes(id)) return; const i = state.hotbar.indexOf(null); if (i >= 0) state.hotbar[i] = id; }
+function drawToolIcon(id, cx, cy, size, t) {
+  const k = size / 64;
+  if (id === 'belt') drawBelt({ dir: 0, status: 'run' }, cx, cy, size, t * 0.5);
+  else if (id === 'newbox') { roughRect(cx - 27 * k, cy - 27 * k, 54 * k, 54 * k, 41); cardFill('#c69a5e', P.cardEdge, 2); tape(cx, cy, 14 * k, 56 * k, 0); stampText('+', cx - 15 * k, cy - 15 * k, 18 * k, P.ink); }
+  else if (id === 'remove') { ctx.save(); ctx.translate(cx, cy); ctx.scale(k, k); ctx.rotate(-0.6); rr(-26, -12, 52, 24, 5); ctx.fillStyle = '#e7a9b8'; ctx.fill(); ctx.fillStyle = '#5c6f80'; ctx.fillRect(4, -12, 22, 24); ctx.strokeStyle = P.cardEdge; ctx.lineWidth = 1.5; rr(-26, -12, 52, 24, 5); ctx.stroke(); ctx.restore(); }
+  else if (id.startsWith('copy:')) {
+    const tid = Number(id.slice(5)); let best = null;
+    for (const bi of state.insts.values()) if (bi.tpl === tid && (!best || bi.lastOut > best.lastOut)) best = bi;
+    drawCarton(best || { tpl: tid, anim: 0, lastOut: -99, inbox: {}, grid: { ents: new Map() } }, cx, cy, size * 0.95, 0, t);
+  }
+  else drawMachine(id, cx, cy, size, 0, null, t);
 }
 function shelfRows() {
   const y0 = PANEL.y + 262;
   return state.templates.map((t, i) => ({ tpl: t, x: PANEL.x + 12, y: y0 + 32 + i * 34, w: PANEL.w - 24, h: 31 })).slice(0, 3);
 }
-function trayAt(p) {
-  if (state.view || !p) return null;
-  const n = state.templates.length;
-  for (let i = 0; i < n; i++) {
-    const x = TRAY.x + 70 + i * TRAY.slot;
-    if (p.x >= x && p.x < x + TRAY.slot - 6 && p.y >= TRAY.y && p.y < TRAY.y + TRAY.h) return state.templates[i];
-  }
-  return null;
-}
+function toggleMenu() { state.menu = !state.menu; state.menuDrag = null; if (!state.menu) state.menuPick = null; state.dragging = null; sfx.hand(); }
 function selectTool(id) {
+  if (id && id.startsWith('copy:')) {
+    if (state.view) { state.toast = { text: 'Kisten in Kisten kommen später', t: 1.6 }; sfx.nope(); return; }
+    state.tool = state.tool === id ? null : id; sfx.hand(); return;
+  }
   if (id && !state.unlocked.has(id)) {
     const oi = ORDERS.findIndex(o => o.unlock.includes(id));
     state.toast = { text: `Gesperrt – kommt mit Auftrag ${oi + 1}`, t: 1.6 }; sfx.nope(); return;
@@ -583,31 +626,50 @@ function handleInput() {
     const ev = pointerQ.shift();
     if (ev.t === 'up') {
       state.dragging = null;
-      if (state.boxDrag && ev.x !== undefined) { const c = hoverCell(ev); if (c && !(c.x === state.boxDrag.x && c.y === state.boxDrag.y)) placeAt(c, state.tool, state.dir); }
-      state.boxDrag = null; continue;
+      if (state.menuDrag && ev.x !== undefined) {
+        const i = slotAt(ev), card = state.menu && menuCardAt(ev);
+        if (i >= 0) { putInSlot(state.menuDrag.id, i); state.menuPick = null; }
+        else if (card && card.id === state.menuDrag.id) { state.menuPick = card.id; state.toast = { text: 'Jetzt einen Platz in der Leiste anklicken', t: 2 }; }
+      }
+      state.menuDrag = null; continue;
     }
     state.mouse = { x: ev.x, y: ev.y }; state.lastInput = 'mouse';
     const c = hoverCell(ev);
-    if (ev.t === 'move') { if (state.dragging && ev.held) beltDragTo(c); else if (!ev.held) state.dragging = null; continue; }
-    if (ev.t === 'ctx') { if (c) removeAt(c); continue; }
+    if (ev.t === 'move') { if (state.menu) continue; if (state.dragging && ev.held) beltDragTo(c); else if (!ev.held) state.dragging = null; continue; }
+    if (ev.t === 'ctx') {
+      const si = slotAt(ev); if (si >= 0) { state.hotbar[si] = null; sfx.remove(); continue; }
+      if (state.menu) continue;
+      if (c) removeAt(c); continue;
+    }
+    if (ev.t === 'down' && ev.x >= MENU_BTN.x && ev.x < MENU_BTN.x + MENU_BTN.w && ev.y >= MENU_BTN.y && ev.y < MENU_BTN.y + MENU_BTN.h) { toggleMenu(); continue; }
+    if (state.menu) {
+      if (ev.t !== 'down') continue;
+      const card = menuCardAt(ev), si = slotAt(ev);
+      if (card) { state.menuDrag = { id: card.id }; continue; }
+      if (si >= 0) { if (state.menuPick) { putInSlot(state.menuPick, si); state.menuPick = null; } continue; }
+      if (ev.x < MENU.x || ev.x > MENU.x + MENU.w || ev.y < MENU.y || ev.y > MENU.y + MENU.h) toggleMenu();
+      continue;
+    }
     if (ev.t === 'dbl') {
       if (!state.view && c) { const e = state.wb.ents.get(key(c.x, c.y)); if (e && e.kind === 'box') enterBox(e.instId); }
       continue;
     }
     // down
-    const tool = toolAt(ev); if (tool) { selectTool(tool.id); continue; }
-    const fromTray = trayAt(ev);
-    if (fromTray) { state.tool = 'copy:' + fromTray.id; state.boxDrag = { x: -1, y: -1 }; sfx.hand(); continue; }
+    const si = slotAt(ev);
+    if (si >= 0) { const id = state.hotbar[si]; if (id) selectTool(id); else { state.menuPick = null; toggleMenu(); } continue; }
     if (state.view && ev.x >= 40 && ev.x < 300 && ev.y >= 12 && ev.y < 52) { leaveBox(); continue; }
     if (!state.view) { const row = shelfRows().find(r => ev.x >= r.x && ev.x < r.x + r.w && ev.y >= r.y && ev.y < r.y + r.h); if (row) { state.tool = 'copy:' + row.tpl.id; sfx.hand(); continue; } }
     if (c) act(c);
   }
   // keyboard
+  if (state.menu) { if (pressed('KeyB') || pressed('Tab')) toggleMenu(); state.hover = null; return; }
   const v = curView(), cur = state.cursor;
   const mv = (dx, dy) => { cur.x = Math.max(0, Math.min(v.w - 1, cur.x + dx)); cur.y = Math.max(0, Math.min(v.h - 1, cur.y + dy)); state.lastInput = 'key'; };
   if (pressed('ArrowRight')) mv(1, 0); if (pressed('ArrowLeft')) mv(-1, 0);
   if (pressed('ArrowDown')) mv(0, 1); if (pressed('ArrowUp')) mv(0, -1);
-  for (const t of TOOLS) if (pressed(t.key)) selectTool(t.id);
+  for (let i = 0; i < HOTBAR_N; i++) if (pressed('Digit' + (i + 1)) && state.hotbar[i]) selectTool(state.hotbar[i]);
+  if (pressed('KeyX')) selectTool('remove');
+  if (pressed('KeyB') || pressed('Tab')) toggleMenu();
   if (pressed('KeyQ')) state.tool = null;
   const here = state.lastInput === 'key' ? cur : hoverCell(state.mouse);
   if (pressed('Space')) {
@@ -640,7 +702,7 @@ const scenes = {
     update(dt) {
       if (pressed('KeyP')) { scene = 'pause'; return; }
       if (pressed('Escape') || pressed('Backspace')) {
-        if (state.view) leaveBox(); else if (state.tool) state.tool = null; else { scene = 'pause'; return; }
+        if (state.menu) toggleMenu(); else if (state.view) leaveBox(); else if (state.tool) state.tool = null; else { scene = 'pause'; return; }
       }
       handleInput();
       seeItems();
@@ -1001,7 +1063,10 @@ function drawTopBar() {
     stampText('KISTENWERK', 40, 32, 30, P.ink, -0.02, 'left');
     text(hint(), 270, 32, 16, '#3a2414', 'left');
   }
-  text('P: Pause  M: Ton', W - 20, 32, 14, '#4a3020', 'right');
+  { const b = MENU_BTN; rr(b.x, b.y, b.w, b.h, 6); ctx.fillStyle = state.menu ? '#f7efd9' : P.cream; ctx.fill(); ctx.strokeStyle = state.menu ? P.ok : P.cardEdge; ctx.lineWidth = state.menu ? 3 : 1.5; ctx.stroke();
+    for (let i = 0; i < 3; i++) ctx.fillRect(b.x + 14, b.y + 12 + i * 6, 18, 2.5);
+    text('Bauteile (B)', b.x + 90, b.y + b.h / 2, 16, P.ink, 'center', 'bold'); }
+  text('P: Pause  M: Ton', W - 20, 32, 13, '#4a3020', 'right');
 }
 function hint() {
   const wbs = [...state.wb.ents.values()];
@@ -1012,8 +1077,8 @@ function hint() {
     if (!has('belt')) return 'Band (Taste 1): ziehe vom Erz-Sack zum Ofen. Kohle braucht er auch!';
     return 'Ofen-Pfeil = Ausgang. Ein Band vom Ofen zum Korb rechts liefert Barren.';
   }
-  if (state.order === 1 && !has('box')) return 'Die Presse ist Feinmechanik: Neue Kiste (Taste 8) anlegen und hineinbauen.';
-  if (state.order === 1) return 'Barren in die Kiste, Zahnräder heraus. Doppelklick: hinein.';
+  if (state.order === 1 && !has('box')) return 'Die Presse ist Feinmechanik: Neue Kiste (Taste 4) anlegen und hineinbauen.';
+  if (state.order === 1) return 'Barren in die Kiste, Zahnräder heraus. B: Bauteile-Menü.';
   if (state.order === 4 && state.stats.copies === 0) return 'Mehr Tempo? Klicke die Kiste im Regal und setze eine Kopie.';
   return 'Doppelklick: in Kiste · Rechtsklick: aufheben · R: drehen · Strg+Z: zurück';
 }
@@ -1061,7 +1126,7 @@ function drawPanel() {
   ctx.fillStyle = 'rgba(30,15,5,0.35)'; ctx.fillRect(x + 6, sy + 6, w, 140);
   roughRect(x, sy, w, 140, 404); cardFill('#b48450', P.cardEdge, 2);
   stampText('KISTEN-REGAL', x + 14, sy + 18, 16, P.ink, 0, 'left');
-  if (!state.templates.length) text(state.unlocked.has('newbox') ? 'Noch leer. Taste 8: Neue Kiste.' : 'Kommt mit Auftrag 1.', x + 14, sy + 60, 15, '#3a2414', 'left');
+  if (!state.templates.length) text(state.unlocked.has('newbox') ? 'Noch leer. Neue Kiste liegt auf Platz 4 (oder B: Menü).' : 'Kommt mit Auftrag 1.', x + 14, sy + 60, 15, '#3a2414', 'left');
   for (const row of shelfRows()) {
     const tpl = row.tpl, sel = state.tool === 'copy:' + tpl.id;
     rr(row.x, row.y, row.w, row.h, 5); ctx.fillStyle = sel ? '#f7efd9' : 'rgba(243,232,208,0.85)'; ctx.fill();
@@ -1071,7 +1136,7 @@ function drawPanel() {
     if (tpl.lastOut) drawItem(tpl.lastOut, row.x + 70, row.y + 15, 22); else text('?', row.x + 70, row.y + 15, 16, P.pencil);
     let best = 0; for (const i of state.insts.values()) if (i.tpl === tpl.id) best = Math.max(best, instRate(i));
     text(`${best.toFixed(1)}/min · ${tplCellsUsed(tpl)} Felder · ×${tplCopies(tpl)}`, row.x + 92, row.y + 15, 15, P.ink, 'left');
-    text(state.view ? '' : 'oder am Kisten-Rand', row.x + row.w - 8, row.y + 15, 12, P.pencil, 'right');
+    text(state.view ? '' : 'klicken: Kopie setzen', row.x + row.w - 8, row.y + 15, 12, P.pencil, 'right');
   }
   // info about the hovered piece
   drawInfo(x, sy + 148, w, 58);
@@ -1109,51 +1174,62 @@ function drawInfo(x, y, w, h) {
 }
 function drawToolbar() {
   const t = state.t;
-  for (let i = 0; i < TOOLS.length; i++) {
-    const tool = TOOLS[i], x = TB.x + i * (TB.w + TB.gap), y = TB.y;
-    const locked = !state.unlocked.has(tool.id), sel = state.tool === tool.id;
-    const fineHere = MACH[tool.id] && MACH[tool.id].fine && !state.view;
+  for (let i = 0; i < HOTBAR_N; i++) {
+    const id = toolValid(state.hotbar[i]) ? state.hotbar[i] : (state.hotbar[i] = null);
+    const x = TB.x + i * (TB.w + TB.gap), y = TB.y;
+    const isCopy = id && id.startsWith('copy:');
+    const locked = id && !isCopy && !state.unlocked.has(id), sel = id && state.tool === id;
+    const fineHere = id && MACH[id] && MACH[id].fine && !state.view;
+    const target = state.menu && (state.menuPick || state.menuDrag) && slotAt(state.mouse) === i;
     const yy = sel ? y - 8 : y;
     ctx.fillStyle = 'rgba(30,15,5,0.35)'; ctx.fillRect(x + 5, y + 6, TB.w, TB.h);
-    roughRect(x, yy, TB.w, TB.h, 600 + i); ctx.fillStyle = locked ? '#d9ccb2' : P.cream; ctx.fill(); ctx.strokeStyle = sel ? P.ok : P.cardEdge; ctx.lineWidth = sel ? 3 : 1.5; ctx.stroke();
-    if (sel) tape(x + TB.w / 2, yy + 2, 50, 14, 0.05);
+    roughRect(x, yy, TB.w, TB.h, 600 + i);
+    ctx.fillStyle = !id ? 'rgba(243,232,208,0.35)' : locked ? '#d9ccb2' : P.cream; ctx.fill();
+    ctx.strokeStyle = sel || target ? P.ok : P.cardEdge; ctx.lineWidth = sel || target ? 3 : 1.5;
+    if (!id) ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
+    stampText(String(i + 1), x + 14, yy + 16, 16, P.pencil);
     const cx = x + TB.w / 2, cy = yy + 64;
+    if (!id) { text(state.menu ? 'hier ablegen' : 'frei', cx, cy, 16, '#3a2414', 'center', 'bold'); text(state.menu ? '' : 'Klick: Menü', cx, yy + 116, 13, '#3a2414'); continue; }
+    if (sel) tape(x + TB.w / 2, yy + 2, 50, 14, 0.05);
     ctx.globalAlpha = locked ? 0.35 : (fineHere ? 0.55 : 1);
-    if (tool.id === 'belt') drawBelt({ dir: 0, status: 'run' }, cx, cy, 64, t * 0.5);
-    else if (tool.id === 'newbox') { roughRect(cx - 27, cy - 27, 54, 54, 41); cardFill('#c69a5e', P.cardEdge, 2); tape(cx, cy, 14, 56, 0); stampText('+', cx - 15, cy - 15, 18, P.ink); }
-    else if (tool.id === 'remove') { ctx.save(); ctx.translate(cx, cy); ctx.rotate(-0.6); rr(-26, -12, 52, 24, 5); ctx.fillStyle = '#e7a9b8'; ctx.fill(); ctx.fillStyle = '#5c6f80'; ctx.fillRect(4, -12, 22, 24); ctx.strokeStyle = P.cardEdge; ctx.lineWidth = 1.5; rr(-26, -12, 52, 24, 5); ctx.stroke(); ctx.restore(); }
-    else drawMachine(tool.id, cx, cy, 64, 0, null, t);
+    drawToolIcon(id, cx, cy, 64, t);
     ctx.globalAlpha = 1;
-    if (locked) { // padlock
+    if (locked) {
       ctx.strokeStyle = P.ink; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy - 6, 9, Math.PI, 0); ctx.stroke();
       ctx.fillStyle = P.ink; rr(cx - 13, cy - 6, 26, 20, 3); ctx.fill();
     }
-    stampText(tool.n, x + 14, yy + 16, 16, P.pencil);
-    text(tool.name, cx, yy + 116, 17, locked ? P.pencil : P.ink, 'center', 'bold');
-    if (locked) { const oi = ORDERS.findIndex(o => o.unlock.includes(tool.id)); text(`ab Auftrag ${oi + 2}`, cx, yy + 138, 12, P.pencil); }
+    text(toolName(id), cx, yy + 116, 17, locked ? P.pencil : P.ink, 'center', 'bold');
+    if (locked) { const oi = ORDERS.findIndex(o => o.unlock.includes(id)); text(`ab Auftrag ${oi + 2}`, cx, yy + 138, 12, P.pencil); }
     else if (fineHere) text('nur in Kisten', cx, yy + 138, 12, '#7a5a10', 'center', 'bold');
-    else if (sel && tool.id !== 'remove' && tool.id !== 'newbox') { ctx.save(); ctx.translate(cx, yy + 138); ctx.rotate(state.dir * Math.PI / 2); arrowStamp(10, P.ok); ctx.restore(); text('R', cx + 26, yy + 138, 12, P.pencil); }
+    else if (sel && id !== 'remove' && id !== 'newbox') { ctx.save(); ctx.translate(cx, yy + 138); ctx.rotate(state.dir * Math.PI / 2); arrowStamp(10, P.ok); ctx.restore(); text('R', cx + 26, yy + 138, 12, P.pencil); }
   }
-  if (state.tool && state.tool.startsWith('copy:')) {
+  if (state.tool && state.tool.startsWith('copy:') && !state.menu) {
     const tpl = tplById(Number(state.tool.slice(5)));
     if (tpl) text(`Kopie von Kiste ${tpl.name}: auf ein freies Feld klicken · R: drehen`, PANEL.x + PANEL.w, TB.y - 12, 14, P.cream, 'right', 'bold');
   }
 }
-function drawTray() {
-  if (state.view) return;
-  const t = TRAY;
-  roughRect(t.x - 4, t.y, t.w + 8, t.h, 812); cardFill('#b48450', P.cardEdge, 2);
-  stampText('KISTEN', t.x + 34, t.y + t.h / 2 - 8, 13, P.ink); stampText('RAND', t.x + 34, t.y + t.h / 2 + 9, 13, P.ink);
-  if (!state.templates.length) { text(state.unlocked.has('newbox') ? 'Hier landen deine fertigen Kisten. Taste 8: Neue Kiste.' : 'Hier landen deine Kisten (ab Auftrag 2).', t.x + 80, t.y + t.h / 2, 15, '#2e1c10', 'left'); return; }
-  state.templates.forEach((tpl, i) => {
-    const x = t.x + 70 + i * t.slot, cx = x + (t.slot - 6) / 2, cy = t.y + t.h / 2;
-    const sel = state.tool === 'copy:' + tpl.id;
-    if (sel) { rr(x - 2, t.y + 3, t.slot - 2, t.h - 6, 6); ctx.fillStyle = 'rgba(243,232,208,0.6)'; ctx.fill(); ctx.strokeStyle = P.ok; ctx.lineWidth = 2.5; ctx.stroke(); }
-    const fake = { tpl: tpl.id, anim: 0, lastOut: -99, inbox: {}, grid: { ents: new Map() } };
-    let best = null; for (const bi of state.insts.values()) if (bi.tpl === tpl.id && (!best || bi.lastOut > best.lastOut)) best = bi;
-    drawCarton(best || fake, cx - 8, cy, 40, 0, state.t);
-    text('×' + tplCopies(tpl), cx + 22, cy + 12, 12, P.cream, 'center', 'bold');
-  });
+function drawMenu() {
+  const m = MENU, t = state.t;
+  ctx.fillStyle = 'rgba(40,22,10,0.45)'; ctx.fillRect(0, 62, W, TB.y - 70);
+  ctx.fillStyle = 'rgba(30,15,5,0.4)'; ctx.fillRect(m.x + 8, m.y + 8, m.w, m.h);
+  roughRect(m.x, m.y, m.w, m.h, 4242); ctx.fillStyle = P.cream; ctx.fill(); ctx.strokeStyle = P.cardEdge; ctx.lineWidth = 2; ctx.stroke();
+  tape(m.x + 40, m.y + 4, 70, 18, -0.3); tape(m.x + m.w - 40, m.y + 4, 70, 18, 0.3);
+  stampText('BAUTEILE', m.x + 24, m.y + 30, 26, P.ink, -0.01, 'left');
+  text('Ziehe ein Bauteil in die Leiste unten (oder: anklicken, dann einen Platz anklicken). Rechtsklick auf einen Platz leert ihn. B / Esc: schließen', m.x + 190, m.y + 30, 14, '#4a3020', 'left');
+  for (const c of menuCards()) {
+    if (c.title) { text(c.title, c.x, c.y, 16, P.pencil, 'left', 'bold'); if (c.title === 'Deine Kisten' && !state.templates.length) text('noch keine – baue eine Kiste (Neue Kiste)', c.x, c.y + 70, 15, P.pencil, 'left'); continue; }
+    const id = c.id, isCopy = id.startsWith('copy:'), locked = !isCopy && !state.unlocked.has(id);
+    const picked = state.menuPick === id, slot = state.hotbar.indexOf(id);
+    rr(c.x, c.y, c.w, c.h, 6); ctx.fillStyle = picked ? '#f7efd9' : locked ? '#e4d8c0' : '#f8f0dc'; ctx.fill();
+    ctx.strokeStyle = picked ? P.ok : P.cardEdge; ctx.lineWidth = picked ? 3 : 1; ctx.stroke();
+    ctx.globalAlpha = locked ? 0.4 : 1; drawToolIcon(id, c.x + c.w / 2, c.y + 46, 60, t); ctx.globalAlpha = 1;
+    text(toolName(id), c.x + c.w / 2, c.y + c.h - 24, 14, P.ink, 'center', 'bold');
+    text(locked ? 'gesperrt' : slot >= 0 ? `Platz ${slot + 1}` : (MACH[id] && MACH[id].fine ? 'nur in Kisten' : ''), c.x + c.w / 2, c.y + c.h - 8, 11, P.pencil);
+  }
+}
+function drawMenuDrag() {
+  if (!state.menuDrag || !state.mouse) return;
+  ctx.globalAlpha = 0.8; drawToolIcon(state.menuDrag.id, state.mouse.x, state.mouse.y, 56, state.t); ctx.globalAlpha = 1;
 }
 function drawPopFx() {
   if (!state.popFx) return;
@@ -1163,7 +1239,7 @@ function drawPopFx() {
 }
 function drawPlay() {
   ctx.drawImage(woodBg, 0, 0, W, H);
-  drawBoard(); drawTray(); drawPanel(); drawToolbar(); drawTopBar(); drawPopFx();
+  drawBoard(); drawPanel(); drawToolbar(); drawTopBar(); drawPopFx(); if (state.menu) drawMenu(); drawMenuDrag();
 }
 function drawTitle() {
   ctx.drawImage(woodBg, 0, 0, W, H);
