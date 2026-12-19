@@ -103,7 +103,19 @@ Nach den Spieluhren wird die Werkstatt fantastischer: Das große Endziel ist ein
 
 - **Einordnung:** nach Kapitel 3, als Kapitel 4 bzw. Lategame; gehört zur vollen Vision, nicht zum MVP.
 - **Fantasie, aber leise:** keine Magie-Effekte, sondern „was wäre, wenn Uhrmacher zaubern könnten“. Der Look bleibt die alte Werkstatt.
-- **Offene Ideen:** neue Rohstoffe für das Lategame (z. B. ein seltenes, schimmerndes Metall für das Herz-Uhrwerk); ob der fertige Automat danach in der Werkstatt hilft.
+- **Neue Materialien und Bauteile nur für den Automaten** (Niklas: „Ich glaube es wäre aber gut das man noch andere materialen oder andere Bauteil dazu bringt mit dem Roboter“). Kapitel 4 soll sich nicht wie eine Wiederholung anfühlen:
+
+| Neu im Kapitel 4 | Woher | Wofür |
+| ---- | ---- | ---- |
+| **Silbererz** → Silber → Silberdraht | neue Quelle, Ofen, neue *Drahtzieherei* | „Nerven“: Leitungen in Armen und Beinen |
+| **Quarz** → geschliffener Kristall | neue Quelle, neuer *Kristallschleifer* | Taktgeber im Herz-Uhrwerk, Linsen der Augen |
+| **Glimmerstein** (selten, leuchtet schwach) | neue Quelle, teuer, wenige Stück pro Minute | Kern des Herz-Uhrwerks: die leise Fantasie des Spiels |
+| **Ölsaat** → Uhrmacheröl | neue Quelle, neue *Ölpresse* | Schmiert Gelenke; zweiter Treibstoff neben Kohle |
+| **Leder** (aus Wolle-Kette: Schaffell) | neue *Gerberei* | Riemen und Gelenkmanschetten |
+| Neue Bauteile | Montage und neue *Feinmechanik-Bank* | **Kugelgelenk**, **Zahnstange**, **Nockenwelle**, **Kettenglied**, **Hauptfeder**, **Blasebalg mit Pfeifen** (die Stimme des Automaten) |
+
+  Zuordnung zu den Plätzen: **Herz-Uhrwerk** = Glimmerstein-Kern + Kristall-Taktgeber + Hauptfeder · **Kopf** = Porzellangesicht + Kristall-Linsen + Blasebalg mit Pfeifen · **Rumpf** = Messingpanzer + Nockenwelle + Silberdraht · **Arme** = Kugelgelenke + Zahnstangen + Lederriemen · **Beine** = Kugelgelenke + Kettenglieder + Uhrmacheröl.
+- **Offene Ideen:** ob der fertige Automat danach in der Werkstatt hilft (z. B. als lebender Aufzug zwischen Regalen).
 
 
 ---
