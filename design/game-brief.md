@@ -15,6 +15,8 @@ Platz: Es soll eine Werkbank geben die als HUB dient wo man Kisten erstellen kan
 
 Das mit den Mikro-Logistik mit Treibstoff können wir trotzdem machen
 
+After play: Auf der Werkbank sollte ein Rand sein wo man die vorhanden Kisten sind um sie auf die Werkbank zu platzieren, die Fließbänder sollte man auch splitten können
+
 Gewählt: Konzept „Kistenwerk“, Gefühl „Gemütliches Tüfteln“, Bildrichtung „Pappe & Stempel“, Plattform PC. Ganzes Konzept: design/gdd/game-concept.md
 
 **Pitch:** Bau Produktionsketten in kleine Pappkisten: Jede fertige Kiste wird an deiner Werkbank zu einer neuen Maschine, und die ganze Fabrik passt auf einen Bildschirm.
@@ -57,6 +59,8 @@ Kein Verlieren. Ab Minute 3–5 kommen Rezepte mit zwei Zutaten plus Kohle, und 
 - [x] Sichtbarer Fluss: Teile fahren auf Bändern, Stau bündelt sich, nichts geht verloren
 - [x] Kiste = Vorlage: Kopien auf der Werkbank sind Exemplare, Änderung gilt für alle
 - [ ] Etikett mit Durchsatz/min und belegten Feldern; Bestmarke pro Auftrag
+- [x] Kisten-Rand an der Werkbank: vorhandene Kisten per Klick oder Ziehen platzieren
+- [x] Bänder splitten: Verteiler von Anfang an, direkt auf ein Band setzbar
 - [x] Kohle als Treibstoff-Zutat für den Ofen (ohne Kohle: Umriss, Pause, läuft weiter)
 
 ## Your systems

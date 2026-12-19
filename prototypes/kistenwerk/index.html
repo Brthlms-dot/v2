@@ -114,7 +114,7 @@ const ORDERS = [
   { item: 'barren', n: 'order1', unlock: ['newbox', 'presse'], say: 'Kisten und Presse freigeschaltet' },
   { item: 'zahnrad', n: 'order2', unlock: ['saege'], say: 'Säge freigeschaltet' },
   { item: 'brett', n: 'order3', unlock: ['drehbank'], say: 'Drehbank freigeschaltet' },
-  { item: 'stab', n: 'order4', unlock: ['verteiler'], say: 'Verteiler freigeschaltet' },
+  { item: 'stab', n: 'order4', unlock: [], say: 'Weiter so!' },
   { item: 'zahnrad', n: 'order5', unlock: ['montage'], say: 'Montage freigeschaltet' },
   { item: 'kreisel', n: 'order6', unlock: [], say: 'Der erste Kreisel!' },
   { item: 'stab', n: 'order7', unlock: [], say: 'Fast geschafft' },
@@ -125,7 +125,8 @@ const opp = d => (d + 2) % 4;
 const key = (x, y) => x + ',' + y;
 
 // Layout
-const WB = { w: 11, h: 7, cs: 64, ox: 40, oy: 76 };
+const WB = { w: 11, h: 7, cs: 58, ox: 58, oy: 74 };
+const TRAY = { x: 58, y: 74 + 7 * 58 + 12, w: 11 * 58, h: 48, slot: 66 }; // Kisten-Rand: the bench's edge where finished boxes wait
 const BOX = { w: 8, h: 8, cs: 56, ox: 40 + (11 * 64 - 8 * 56) / 2, oy: 76 };
 const INPORTS = [[0, 1], [0, 3], [0, 5]], OUTPORT = [7, 3];
 const SOURCES = [[0, 1, 'erz'], [0, 2, 'kohle'], [0, 4, 'erz'], [0, 5, 'holz']];
@@ -150,7 +151,7 @@ function toLogical(e) {
 }
 canvas.addEventListener('pointerdown', e => { startAudio(); const p = toLogical(e); pointerQ.push({ t: e.button === 2 ? 'ctx' : 'down', ...p }); });
 canvas.addEventListener('pointermove', e => { const p = toLogical(e); pointerQ.push({ t: 'move', ...p, held: (e.buttons & 1) === 1 }); });
-addEventListener('pointerup', e => { pointerQ.push({ t: 'up' }); });
+addEventListener('pointerup', e => { const p = toLogical(e); pointerQ.push({ t: 'up', ...p }); });
 canvas.addEventListener('dblclick', e => { const p = toLogical(e); pointerQ.push({ t: 'dbl', ...p }); });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('blur', () => down.clear());
@@ -427,7 +428,8 @@ function undo() {
 }
 function canPlace(tool, c) {
   if (!inGrid(c)) return 'außerhalb';
-  if (getRec(c)) return 'belegt';
+  const here = getRec(c);
+  if (here && !(tool === 'verteiler' && here.kind === 'belt')) return 'belegt';
   if (!state.unlocked.has(tool) && !tool.startsWith('copy:')) return 'gesperrt';
   if (state.view) {
     if (tool === 'newbox' || tool.startsWith('copy:')) return 'Kisten in Kisten kommen später';
@@ -448,6 +450,13 @@ function placeAt(c, tool, dir) {
     const inst = makeInst(Number(tool.slice(5))); inst.born = state.t;
     setRec(c, { kind: 'box', dir, instId: inst.id }); state.wb.ents.get(key(c.x, c.y)).anim = 0.4;
     state.stats.copies++; sfx.plopp(); return true;
+  }
+  const was = getRec(c);
+  if (tool === 'verteiler' && was && was.kind === 'belt') { // split an existing belt in place
+    const old = curGrid().ents.get(key(c.x, c.y)), first = old && old.items[0];
+    setRec(c, { kind: 'verteiler', dir: was.dir });
+    const n = curGrid().ents.get(key(c.x, c.y)); if (n && first) n.buf = first.type;
+    sfx.place(); return true;
   }
   setRec(c, { kind: tool, dir });
   sfx.place(); return true;
@@ -508,7 +517,7 @@ function reset() {
     t: 0, score: 0, gained: '',
     templates: [], insts: new Map(), nextId: 1, view: null,
     tool: null, dir: 0, cursor: { x: 1, y: 1 }, mouse: null, hover: null, lastInput: 'mouse',
-    unlocked: new Set(['belt', 'ofen', 'remove']), seen: new Set(['erz', 'kohle', 'holz']),
+    unlocked: new Set(['belt', 'ofen', 'verteiler', 'remove']), seen: new Set(['erz', 'kohle', 'holz']),
     order: 0, delivered: 0, deliverTimes: [], orderStart: 0, orderLog: [], stock: {},
     undo: [], dragging: null, toast: null, stampFx: null, popFx: null, basketPulse: 0,
     finished: false, pendingResults: 0, stats: { boxes: 0, copies: 0 },
@@ -531,6 +540,15 @@ function toolAt(p) {
 function shelfRows() {
   const y0 = PANEL.y + 262;
   return state.templates.map((t, i) => ({ tpl: t, x: PANEL.x + 12, y: y0 + 32 + i * 34, w: PANEL.w - 24, h: 31 })).slice(0, 3);
+}
+function trayAt(p) {
+  if (state.view || !p) return null;
+  const n = state.templates.length;
+  for (let i = 0; i < n; i++) {
+    const x = TRAY.x + 70 + i * TRAY.slot;
+    if (p.x >= x && p.x < x + TRAY.slot - 6 && p.y >= TRAY.y && p.y < TRAY.y + TRAY.h) return state.templates[i];
+  }
+  return null;
 }
 function selectTool(id) {
   if (id && !state.unlocked.has(id)) {
@@ -563,7 +581,11 @@ function act(c) {
 function handleInput() {
   while (pointerQ.length) {
     const ev = pointerQ.shift();
-    if (ev.t === 'up') { state.dragging = null; continue; }
+    if (ev.t === 'up') {
+      state.dragging = null;
+      if (state.boxDrag && ev.x !== undefined) { const c = hoverCell(ev); if (c && !(c.x === state.boxDrag.x && c.y === state.boxDrag.y)) placeAt(c, state.tool, state.dir); }
+      state.boxDrag = null; continue;
+    }
     state.mouse = { x: ev.x, y: ev.y }; state.lastInput = 'mouse';
     const c = hoverCell(ev);
     if (ev.t === 'move') { if (state.dragging && ev.held) beltDragTo(c); else if (!ev.held) state.dragging = null; continue; }
@@ -574,6 +596,8 @@ function handleInput() {
     }
     // down
     const tool = toolAt(ev); if (tool) { selectTool(tool.id); continue; }
+    const fromTray = trayAt(ev);
+    if (fromTray) { state.tool = 'copy:' + fromTray.id; state.boxDrag = { x: -1, y: -1 }; sfx.hand(); continue; }
     if (state.view && ev.x >= 40 && ev.x < 300 && ev.y >= 12 && ev.y < 52) { leaveBox(); continue; }
     if (!state.view) { const row = shelfRows().find(r => ev.x >= r.x && ev.x < r.x + r.w && ev.y >= r.y && ev.y < r.y + r.h); if (row) { state.tool = 'copy:' + row.tpl.id; sfx.hand(); continue; } }
     if (c) act(c);
@@ -1047,7 +1071,7 @@ function drawPanel() {
     if (tpl.lastOut) drawItem(tpl.lastOut, row.x + 70, row.y + 15, 22); else text('?', row.x + 70, row.y + 15, 16, P.pencil);
     let best = 0; for (const i of state.insts.values()) if (i.tpl === tpl.id) best = Math.max(best, instRate(i));
     text(`${best.toFixed(1)}/min · ${tplCellsUsed(tpl)} Felder · ×${tplCopies(tpl)}`, row.x + 92, row.y + 15, 15, P.ink, 'left');
-    text(state.view ? '' : 'klicken: Kopie setzen', row.x + row.w - 8, row.y + 15, 12, P.pencil, 'right');
+    text(state.view ? '' : 'oder am Kisten-Rand', row.x + row.w - 8, row.y + 15, 12, P.pencil, 'right');
   }
   // info about the hovered piece
   drawInfo(x, sy + 148, w, 58);
@@ -1060,7 +1084,7 @@ function describe(e, inst) {
     return [`${d.name}: ${ins}${d.fuel ? ' + Kohle' : ''} → 1 ${ITEMS[d.out].name} (${tune[d.time]} s)`, st + (e.outb.length ? ` · fertig: ${e.outb.length}` : '')];
   }
   if (e.kind === 'belt') return ['Band', e.items.length ? `${e.items.length} Teile` + (e.status === 'jam' ? ' · Stau' : '') : 'leer'];
-  if (e.kind === 'verteiler') return ['Verteiler: verteilt abwechselnd nach vorne, links, rechts', e.buf ? 'hält ' + ITEMS[e.buf].name : 'leer'];
+  if (e.kind === 'verteiler') return ['Verteiler: splittet ein Band abwechselnd nach vorne, links, rechts', e.buf ? 'hält ' + ITEMS[e.buf].name : 'leer'];
   if (e.kind === 'source') return [`Quelle: ${ITEMS[e.res].name}`, 'Klick: eins von Hand · liefert von selbst aufs Band'];
   if (e.kind === 'order') return ['Auftragskorb', 'nimmt alles an · zählt nur den Auftrag'];
   if (e.kind === 'inport') return ['Eingang', e.filter ? `lässt ${ITEMS[e.filter].name} hinein (Klick: ändern)` : 'Klick: festlegen, was hinein soll'];
@@ -1115,6 +1139,22 @@ function drawToolbar() {
     if (tpl) text(`Kopie von Kiste ${tpl.name}: auf ein freies Feld klicken · R: drehen`, PANEL.x + PANEL.w, TB.y - 12, 14, P.cream, 'right', 'bold');
   }
 }
+function drawTray() {
+  if (state.view) return;
+  const t = TRAY;
+  roughRect(t.x - 4, t.y, t.w + 8, t.h, 812); cardFill('#b48450', P.cardEdge, 2);
+  stampText('KISTEN', t.x + 34, t.y + t.h / 2 - 8, 13, P.ink); stampText('RAND', t.x + 34, t.y + t.h / 2 + 9, 13, P.ink);
+  if (!state.templates.length) { text(state.unlocked.has('newbox') ? 'Hier landen deine fertigen Kisten. Taste 8: Neue Kiste.' : 'Hier landen deine Kisten (ab Auftrag 2).', t.x + 80, t.y + t.h / 2, 15, '#2e1c10', 'left'); return; }
+  state.templates.forEach((tpl, i) => {
+    const x = t.x + 70 + i * t.slot, cx = x + (t.slot - 6) / 2, cy = t.y + t.h / 2;
+    const sel = state.tool === 'copy:' + tpl.id;
+    if (sel) { rr(x - 2, t.y + 3, t.slot - 2, t.h - 6, 6); ctx.fillStyle = 'rgba(243,232,208,0.6)'; ctx.fill(); ctx.strokeStyle = P.ok; ctx.lineWidth = 2.5; ctx.stroke(); }
+    const fake = { tpl: tpl.id, anim: 0, lastOut: -99, inbox: {}, grid: { ents: new Map() } };
+    let best = null; for (const bi of state.insts.values()) if (bi.tpl === tpl.id && (!best || bi.lastOut > best.lastOut)) best = bi;
+    drawCarton(best || fake, cx - 8, cy, 40, 0, state.t);
+    text('×' + tplCopies(tpl), cx + 22, cy + 12, 12, P.cream, 'center', 'bold');
+  });
+}
 function drawPopFx() {
   if (!state.popFx) return;
   const e = [...state.wb.ents.values()].find(x => x.instId === state.popFx.inst); if (!e) return;
@@ -1123,7 +1163,7 @@ function drawPopFx() {
 }
 function drawPlay() {
   ctx.drawImage(woodBg, 0, 0, W, H);
-  drawBoard(); drawPanel(); drawToolbar(); drawTopBar(); drawPopFx();
+  drawBoard(); drawTray(); drawPanel(); drawToolbar(); drawTopBar(); drawPopFx();
 }
 function drawTitle() {
   ctx.drawImage(woodBg, 0, 0, W, H);
