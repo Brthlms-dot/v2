@@ -1,0 +1,1221 @@
+<!doctype html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: Fühlt es sich wie eine Belohnung an, eine laufende Kette in eine Kiste zu packen und sie an der Werkbank als Baustein wiederzuverwenden? -->
+<!-- Date: 2026-12-18 -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kistenwerk</title>
+<meta name="claude:search" content="Kistenwerk ist ein gemütliches Fabrik-Aufbauspiel im Browser. Man baut Produktionsketten aus Öfen, Pressen und Bändern in kleine Pappkisten, die an der Werkbank zu neuen Maschinen werden, und erfüllt Aufträge. Bastel-Look aus Pappe, Klebeband und Stempeln, 2D von oben. Factory game, automation, cozy builder.">
+<style>
+  html, body { margin: 0; height: 100%; background: #3b2617; overflow: hidden; }
+  body { font-variant-numeric: tabular-nums; }
+  canvas { display: block; margin: 0 auto; cursor: default; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<script src="config.js"></script>
+<script>
+'use strict';
+// Kistenwerk: build a production chain inside a cardboard box; back at the workbench the box is
+// one small block with a stamped label, and every copy follows its template.
+
+// ---- Built to be checked ----------------------------------------------------------------
+const params = new URLSearchParams(location.search);
+const tune = new Proxy({}, { get: (_, k) => CONFIG[k].value }); // live: tune.speed is CONFIG.speed.value
+const STEP = 1 / 60;            // simulation step in seconds; motion is per second, never per frame
+const W = 1280, H = 720;        // logical size
+const PIXEL = false;
+const FONT = '"Trebuchet MS", Verdana, sans-serif';
+const TITLE = 'Kistenwerk';
+const CONTROLS = [
+  'Maus: Linksklick setzt · Ziehen legt Band · Rechtsklick hebt auf',
+  '1–7: Werkzeuge · 8: Neue Kiste · X: Abriss · R: drehen',
+  'Doppelklick / E: in eine Kiste steigen · Esc: zurück zur Werkbank',
+  'Pfeiltasten + Leertaste: setzen ohne Maus · Strg+Z: rückgängig',
+  'P: Pause · M: Ton aus',
+];
+const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 }; // a check may inject one
+const CHEAP = params.get('render') === 'cheap';
+let seed;
+function rng() { // mulberry32; every gameplay random call reads this, never Math.random
+  seed = (seed + 0x6D2B79F5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+function hash(a, b, c = 0) { // stable per-position jitter for the hand-cut look (not gameplay)
+  let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+const events = [];
+
+// ---- Screen ---------------------------------------------------------------------------
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+let VIEW_SCALE = 1;
+function fit() {
+  const k = Math.min(innerWidth / W, innerHeight / H);
+  const s = k;
+  const r = s * (devicePixelRatio || 1);
+  VIEW_SCALE = r;
+  canvas.width = Math.round(W * r); canvas.height = Math.round(H * r);
+  canvas.style.width = Math.round(W * s) + 'px'; canvas.style.height = Math.round(H * s) + 'px';
+  canvas.style.marginTop = Math.max(0, Math.floor((innerHeight - H * s) / 2)) + 'px';
+  ctx.setTransform(r, 0, 0, r, 0, 0); ctx.imageSmoothingEnabled = true;
+}
+addEventListener('resize', fit); fit();
+function clear(c) { ctx.fillStyle = c; ctx.fillRect(0, 0, W, H); }
+function text(s, x, y, size, c, align = 'center', weight = '') {
+  ctx.fillStyle = c; ctx.font = `${weight} ${size}px ${FONT}`; ctx.textAlign = align;
+  ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+
+// ---- Palette: kraft paper, cream, wood; ink only on resources and status; no red ---------
+const P = {
+  wood: '#8a5a36', woodDark: '#6e4426', woodLight: '#a8754a',
+  kraft: '#d2b07a', kraftDark: '#b38c55', card: '#c79a5d', cardDark: '#8c6236', cardEdge: '#6f4a28',
+  cream: '#f3e8d0', paper: '#efe3c8', pencil: '#7b6650', ink: '#3b2a1c',
+  ok: '#3f8a4a', warn: '#d9a61c', tape: 'rgba(236,222,180,0.85)', glow: '#f0a03c',
+};
+const ITEMS = {
+  erz: { name: 'Erz', ink: '#3a5fa8' },
+  kohle: { name: 'Kohle', ink: '#2d2a28' },
+  holz: { name: 'Holz', ink: '#3f8a4a' },
+  barren: { name: 'Barren', ink: '#5c6f80' },
+  brett: { name: 'Brett', ink: '#b8742c' },
+  zahnrad: { name: 'Zahnrad', ink: '#2a8a86' },
+  stab: { name: 'Stab', ink: '#c49a1c' },
+  kreisel: { name: 'Kreisel', ink: '#7a4fa0' },
+};
+const ITEM_ORDER = ['erz', 'kohle', 'holz', 'barren', 'brett', 'zahnrad', 'stab', 'kreisel'];
+const MACH = {
+  ofen: { name: 'Ofen', in: { erz: 1 }, out: 'barren', time: 'ofen_time', fuel: true, fine: false },
+  saege: { name: 'Säge', in: { holz: 1 }, out: 'brett', time: 'saege_time', fine: false },
+  presse: { name: 'Presse', in: { barren: 2 }, out: 'zahnrad', time: 'presse_time', fine: true },
+  drehbank: { name: 'Drehbank', in: { brett: 1 }, out: 'stab', time: 'drehbank_time', fine: true },
+  montage: { name: 'Montage', in: { zahnrad: 1, stab: 1 }, out: 'kreisel', time: 'montage_time', fine: true },
+};
+const TOOLS = [
+  { id: 'belt', name: 'Band', key: 'Digit1', n: '1' },
+  { id: 'ofen', name: 'Ofen', key: 'Digit2', n: '2' },
+  { id: 'saege', name: 'Säge', key: 'Digit3', n: '3' },
+  { id: 'presse', name: 'Presse', key: 'Digit4', n: '4' },
+  { id: 'drehbank', name: 'Drehbank', key: 'Digit5', n: '5' },
+  { id: 'montage', name: 'Montage', key: 'Digit6', n: '6' },
+  { id: 'verteiler', name: 'Verteiler', key: 'Digit7', n: '7' },
+  { id: 'newbox', name: 'Neue Kiste', key: 'Digit8', n: '8' },
+  { id: 'remove', name: 'Abriss', key: 'KeyX', n: 'X' },
+];
+const ORDERS = [
+  { item: 'barren', n: 'order1', unlock: ['newbox', 'presse'], say: 'Kisten und Presse freigeschaltet' },
+  { item: 'zahnrad', n: 'order2', unlock: ['saege'], say: 'Säge freigeschaltet' },
+  { item: 'brett', n: 'order3', unlock: ['drehbank'], say: 'Drehbank freigeschaltet' },
+  { item: 'stab', n: 'order4', unlock: ['verteiler'], say: 'Verteiler freigeschaltet' },
+  { item: 'zahnrad', n: 'order5', unlock: ['montage'], say: 'Montage freigeschaltet' },
+  { item: 'kreisel', n: 'order6', unlock: [], say: 'Der erste Kreisel!' },
+  { item: 'stab', n: 'order7', unlock: [], say: 'Fast geschafft' },
+  { item: 'kreisel', n: 'order8', unlock: [], say: 'Werkstatt fertig' },
+];
+const DX = [1, 0, -1, 0], DY = [0, 1, 0, -1];
+const opp = d => (d + 2) % 4;
+const key = (x, y) => x + ',' + y;
+
+// Layout
+const WB = { w: 11, h: 7, cs: 64, ox: 40, oy: 76 };
+const BOX = { w: 8, h: 8, cs: 56, ox: 40 + (11 * 64 - 8 * 56) / 2, oy: 76 };
+const INPORTS = [[0, 1], [0, 3], [0, 5]], OUTPORT = [7, 3];
+const SOURCES = [[0, 1, 'erz'], [0, 2, 'kohle'], [0, 4, 'erz'], [0, 5, 'holz']];
+const ORDER_CELL = [10, 3];
+const PANEL = { x: 780, y: 76, w: 460 };
+const TB = { x: 40, y: 552, w: 128, h: 156, gap: 8 };
+
+// ---- Input: keys by position (event.code), OS key repeat ignored ------------------------
+const down = new Set(), hit = new Set();
+const pressed = code => hit.has(code);
+const pointerQ = [];
+addEventListener('keydown', e => {
+  startAudio();
+  if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ') { hit.add('Undo'); e.preventDefault(); return; }
+  if (!e.repeat) { down.add(e.code); hit.add(e.code); }
+  if (e.code === 'Space' || e.code.startsWith('Arrow') || e.code === 'Backspace') e.preventDefault();
+});
+addEventListener('keyup', e => down.delete(e.code));
+function toLogical(e) {
+  const r = canvas.getBoundingClientRect();
+  return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H };
+}
+canvas.addEventListener('pointerdown', e => { startAudio(); const p = toLogical(e); pointerQ.push({ t: e.button === 2 ? 'ctx' : 'down', ...p }); });
+canvas.addEventListener('pointermove', e => { const p = toLogical(e); pointerQ.push({ t: 'move', ...p, held: (e.buttons & 1) === 1 }); });
+addEventListener('pointerup', e => { pointerQ.push({ t: 'up' }); });
+canvas.addEventListener('dblclick', e => { const p = toLogical(e); pointerQ.push({ t: 'dbl', ...p }); });
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('blur', () => down.clear());
+
+// ---- Audio: started on first input, mute on M --------------------------------------------
+let audio = null, muted = false;
+function startAudio() {
+  if (!audio) {
+    const ac = window.GAME_AUDIO || new (window.AudioContext || window.webkitAudioContext)();
+    const out = ac.createGain(); out.gain.value = muted ? 0 : tune.volume;
+    out.connect(ac.destination); audio = { ac, out };
+  }
+  if (audio.ac.state === 'suspended') audio.ac.resume();
+}
+function setMuted(m) { muted = m; if (audio) audio.out.gain.value = m ? 0 : tune.volume; }
+addEventListener('tune', () => setMuted(muted));
+function tone(freq, dur, type = 'sine', vol = 0.2, delay = 0) {
+  if (!audio || muted) return;
+  const t = audio.ac.currentTime + delay, o = audio.ac.createOscillator(), g = audio.ac.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(audio.out); o.start(t); o.stop(t + dur + 0.02);
+}
+const sfx = {
+  place: () => tone(620, 0.08, 'triangle', 0.18),
+  remove: () => tone(300, 0.1, 'triangle', 0.15),
+  hand: () => tone(520, 0.06, 'sine', 0.15),
+  plopp: () => { tone(420, 0.09, 'sine', 0.28); tone(210, 0.16, 'sine', 0.25, 0.06); },
+  enter: () => { tone(260, 0.08, 'triangle', 0.18); tone(390, 0.1, 'triangle', 0.15, 0.05); },
+  deliver: () => tone(880, 0.05, 'sine', 0.08),
+  order: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.25, 'triangle', 0.18, i * 0.09)),
+  nope: () => tone(180, 0.08, 'triangle', 0.12),
+};
+
+// ---- Entities ----------------------------------------------------------------------------
+function newEnt(rec, x, y) {
+  return {
+    kind: rec.kind, dir: rec.dir || 0, filter: rec.filter || null, res: rec.res || null,
+    instId: rec.instId || null, x, y,
+    items: [], inb: {}, fuel: 0, fuelLeft: 0, prog: 0, outb: [], buf: null, rr: 0, acc: 0,
+    status: 'idle', wait: null, anim: 0,
+  };
+}
+function recOf(e) {
+  const r = { kind: e.kind, dir: e.dir };
+  if (e.filter) r.filter = e.filter; if (e.res) r.res = e.res; if (e.instId) r.instId = e.instId;
+  return r;
+}
+function makeWorkbench() {
+  const g = { w: WB.w, h: WB.h, ents: new Map(), interior: false };
+  for (const [x, y, res] of SOURCES) g.ents.set(key(x, y), newEnt({ kind: 'source', dir: 0, res }, x, y));
+  g.ents.set(key(...ORDER_CELL), newEnt({ kind: 'order', dir: 2 }, ...ORDER_CELL));
+  return g;
+}
+function makeTemplate() {
+  const name = String.fromCharCode(65 + state.templates.length % 26) + (state.templates.length >= 26 ? state.templates.length : '');
+  const cells = new Map();
+  for (const [x, y] of INPORTS) cells.set(key(x, y), { kind: 'inport', dir: 0, filter: null });
+  cells.set(key(...OUTPORT), { kind: 'outport', dir: 0 });
+  const tpl = { id: state.nextId++, name, cells, lastOut: null, made: 0 };
+  state.templates.push(tpl);
+  return tpl;
+}
+function tplById(id) { return state.templates.find(t => t.id === id); }
+function makeInst(tplId, id = state.nextId++) {
+  const inst = { id, born: state.t, tpl: tplId, grid: { w: BOX.w, h: BOX.h, ents: new Map(), interior: true }, inbox: {}, outbox: [], outTimes: [], lastOut: -99, anim: 0 };
+  state.insts.set(id, inst);
+  syncInst(inst);
+  return inst;
+}
+function dumpEnt(e, inst) { // a removed piece's parts go to the box's door, never lost
+  if (!inst) return;
+  const add = t => { inst.inbox[t] = (inst.inbox[t] || 0) + 1; };
+  e.items.forEach(i => add(i.type)); e.outb.forEach(add); if (e.buf) add(e.buf);
+  for (const t in e.inb) for (let i = 0; i < e.inb[t]; i++) add(t);
+  for (let i = 0; i < e.fuel; i++) add('kohle');
+}
+function syncInst(inst) {
+  const tpl = tplById(inst.tpl), ents = inst.grid.ents;
+  for (const [k, rec] of tpl.cells) {
+    const e = ents.get(k);
+    if (e && e.kind === rec.kind && e.dir === rec.dir) { e.filter = rec.filter || null; continue; }
+    if (e) dumpEnt(e, inst);
+    const [x, y] = k.split(',').map(Number);
+    ents.set(k, newEnt(rec, x, y));
+  }
+  for (const [k, e] of [...ents]) if (!tpl.cells.has(k)) { dumpEnt(e, inst); ents.delete(k); }
+}
+function syncTpl(tpl) { for (const inst of state.insts.values()) if (inst.tpl === tpl.id) syncInst(inst); }
+function tplCellsUsed(tpl) { let n = 0; for (const r of tpl.cells.values()) if (r.kind !== 'inport' && r.kind !== 'outport') n++; return n; }
+function tplInputs(tpl) { const s = new Set(); for (const r of tpl.cells.values()) if (r.kind === 'inport' && r.filter) s.add(r.filter); return s; }
+function instRate(inst) {
+  const win = tune.rate_window, since = state.t - win;
+  while (inst.outTimes.length && inst.outTimes[0] < since) inst.outTimes.shift();
+  const span = Math.min(win, Math.max(state.t - inst.born, 1));
+  return inst.outTimes.length * 60 / span;
+}
+function tplCopies(tpl) { let n = 0; for (const i of state.insts.values()) if (i.tpl === tpl.id) n++; return n; }
+
+// ---- Simulation -------------------------------------------------------------------------
+function accept(n, type, d, inst) {
+  if (!n) return false;
+  switch (n.kind) {
+    case 'belt': {
+      if (d === opp(n.dir)) return false;
+      const last = n.items[n.items.length - 1];
+      if (n.items.length >= 3 || (last && last.p < tune.item_spacing)) return false;
+      n.items.push({ type, p: 0 }); return true;
+    }
+    case 'ofen': case 'saege': case 'presse': case 'drehbank': case 'montage': {
+      if (d === opp(n.dir)) return false;
+      const def = MACH[n.kind];
+      if (def.fuel && type === 'kohle') { if (n.fuel < 3) { n.fuel++; return true; } return false; }
+      const need = def.in[type]; if (!need) return false;
+      let cap = need * 2;
+      if (def.fuel && n.fuel === 0 && n.fuelLeft <= 0) cap = tune.ofen_hold_no_fuel; // waits for Kohle without blocking the belt
+      if ((n.inb[type] || 0) >= cap) return false;
+      n.inb[type] = (n.inb[type] || 0) + 1; return true;
+    }
+    case 'verteiler':
+      if (d === opp(n.dir) || n.buf) return false;
+      n.buf = type; return true;
+    case 'order': deliver(type); return true;
+    case 'box': {
+      if (d === opp(n.dir)) return false;
+      const bi = state.insts.get(n.instId), tpl = tplById(bi.tpl);
+      if (!tplInputs(tpl).has(type)) return false;
+      if ((bi.inbox[type] || 0) >= tune.box_inbox) return false;
+      bi.inbox[type] = (bi.inbox[type] || 0) + 1; return true;
+    }
+    case 'outport':
+      if (!inst || inst.outbox.length >= tune.box_outbox) return false;
+      inst.outbox.push(type); inst.outTimes.push(state.t); inst.lastOut = state.t;
+      const tpl = tplById(inst.tpl); tpl.lastOut = type; tpl.made++;
+      return true;
+  }
+  return false;
+}
+function neighbor(g, e, d) { return g.ents.get(key(e.x + DX[d], e.y + DY[d])); }
+function push(g, e, d, type, inst) { return accept(neighbor(g, e, d), type, d, inst); }
+function simGrid(g, inst, dt) { for (const e of g.ents.values()) update(e, g, inst, dt); }
+function update(e, g, inst, dt) {
+  if (e.anim > 0) e.anim = Math.max(0, e.anim - dt);
+  switch (e.kind) {
+    case 'source':
+      e.acc = Math.min(e.acc + dt, tune.source_interval);
+      if (e.acc >= tune.source_interval && push(g, e, e.dir, e.res, inst)) e.acc = 0;
+      break;
+    case 'belt': {
+      const sp = tune.belt_speed * dt;
+      for (let i = 0; i < e.items.length; i++) {
+        const max = i === 0 ? 1 : e.items[i - 1].p - tune.item_spacing;
+        e.items[i].p = Math.max(e.items[i].p, Math.min(e.items[i].p + sp, max));
+      }
+      if (e.items.length && e.items[0].p >= 1) { if (push(g, e, e.dir, e.items[0].type, inst)) e.items.shift(); }
+      e.status = e.items.length && e.items[0].p >= 1 ? 'jam' : 'run';
+      break;
+    }
+    case 'ofen': case 'saege': case 'presse': case 'drehbank': case 'montage': {
+      const def = MACH[e.kind];
+      if (e.outb.length && push(g, e, e.dir, e.outb[0], inst)) e.outb.shift();
+      let missing = null;
+      for (const t in def.in) if ((e.inb[t] || 0) < def.in[t]) { missing = t; break; }
+      const fuelOk = !def.fuel || e.fuelLeft > 0 || e.fuel > 0;
+      if (e.outb.length >= tune.machine_out_cap) { e.status = 'blocked'; e.wait = null; }
+      else if (missing) { e.status = 'starved'; e.wait = missing; }
+      else if (!fuelOk) { e.status = 'nofuel'; e.wait = 'kohle'; }
+      else {
+        e.status = 'run'; e.wait = null;
+        e.prog += dt / tune[def.time];
+        if (e.prog >= 1) {
+          e.prog = 0;
+          for (const t in def.in) e.inb[t] -= def.in[t];
+          if (def.fuel) { if (e.fuelLeft <= 0) { e.fuel--; e.fuelLeft = tune.fuel_burns; } e.fuelLeft--; }
+          e.outb.push(def.out);
+        }
+      }
+      break;
+    }
+    case 'verteiler':
+      if (e.buf) {
+        const dirs = [e.dir, (e.dir + 1) % 4, (e.dir + 3) % 4];
+        for (let i = 0; i < 3; i++) {
+          const d = dirs[(e.rr + i) % 3];
+          if (push(g, e, d, e.buf, inst)) { e.buf = null; e.rr = (e.rr + i + 1) % 3; break; }
+        }
+      }
+      e.status = e.buf ? 'jam' : 'run';
+      break;
+    case 'inport':
+      if (e.filter && (inst.inbox[e.filter] || 0) > 0 && push(g, e, 0, e.filter, inst)) inst.inbox[e.filter]--;
+      break;
+    case 'box': {
+      const bi = state.insts.get(e.instId);
+      simGrid(bi.grid, bi, dt);
+      if (bi.outbox.length && push(g, e, e.dir, bi.outbox[0], null)) bi.outbox.shift();
+      if (bi.anim > 0) bi.anim = Math.max(0, bi.anim - dt);
+      break;
+    }
+  }
+}
+function deliver(type) {
+  const o = ORDERS[state.order];
+  state.stock[type] = (state.stock[type] || 0) + 1;
+  if (!o || type !== o.item) return;
+  state.delivered++; state.deliverTimes.push(state.t); state.basketPulse = 0.25; sfx.deliver();
+  if (state.delivered >= tune[o.n]) {
+    const took = state.t - state.orderStart;
+    state.orderLog.push({ item: o.item, n: tune[o.n], took });
+    o.unlock.forEach(u => state.unlocked.add(u));
+    state.stampFx = { text: o.say, t: 2.2 };
+    events.push({ type: 'order', i: state.order, took });
+    sfx.order();
+    state.order++; state.score = state.order; state.delivered = 0; state.deliverTimes = []; state.orderStart = state.t;
+    if (state.order >= ORDERS.length && !state.finished) {
+      state.finished = true;
+      state.gained = 'Werkstatt fertig!';
+      state.pendingResults = 1.2;
+    }
+  }
+}
+
+// ---- Building ---------------------------------------------------------------------------
+function curView() { return state.view ? BOX : WB; }
+function curInst() { return state.view ? state.insts.get(state.view) : null; }
+function curTpl() { const i = curInst(); return i ? tplById(i.tpl) : null; }
+function curGrid() { return state.view ? curInst().grid : state.wb; }
+function inGrid(c) { const v = curView(); return c && c.x >= 0 && c.y >= 0 && c.x < v.w && c.y < v.h; }
+function getRec(c) {
+  if (state.view) return curTpl().cells.get(key(c.x, c.y)) || null;
+  const e = state.wb.ents.get(key(c.x, c.y)); return e ? recOf(e) : null;
+}
+function setRec(c, rec) {
+  const k = key(c.x, c.y);
+  if (state.view) { const tpl = curTpl(); if (rec) tpl.cells.set(k, rec); else tpl.cells.delete(k); syncTpl(tpl); return; }
+  if (rec) state.wb.ents.set(k, newEnt(rec, c.x, c.y)); else state.wb.ents.delete(k);
+}
+function snapshot() {
+  return JSON.stringify({
+    wb: [...state.wb.ents].map(([k, e]) => [k, recOf(e)]),
+    tpls: state.templates.map(t => ({ id: t.id, name: t.name, cells: [...t.cells], lastOut: t.lastOut })),
+    insts: [...state.insts.values()].map(i => [i.id, i.tpl]),
+    view: state.view,
+  });
+}
+function pushUndo() { state.undo.push(snapshot()); if (state.undo.length > 80) state.undo.shift(); }
+function undo() {
+  const s = state.undo.pop(); if (!s) { sfx.nope(); return; }
+  const snap = JSON.parse(s);
+  // templates
+  for (const t of snap.tpls) {
+    let tpl = tplById(t.id);
+    if (!tpl) { tpl = { id: t.id, name: t.name, cells: new Map(), lastOut: t.lastOut, made: 0 }; state.templates.push(tpl); }
+    tpl.cells = new Map(t.cells);
+  }
+  state.templates = state.templates.filter(t => snap.tpls.some(s2 => s2.id === t.id));
+  // instances
+  const keep = new Set(snap.insts.map(([id]) => id));
+  for (const id of [...state.insts.keys()]) if (!keep.has(id)) state.insts.delete(id);
+  for (const [id, tid] of snap.insts) { if (!state.insts.has(id)) makeInst(tid, id); else syncInst(state.insts.get(id)); }
+  // workbench
+  const wbKeys = new Set();
+  for (const [k, rec] of snap.wb) {
+    wbKeys.add(k);
+    const e = state.wb.ents.get(k);
+    if (e && e.kind === rec.kind && e.dir === rec.dir && e.instId === (rec.instId || null)) continue;
+    const [x, y] = k.split(',').map(Number);
+    state.wb.ents.set(k, newEnt(rec, x, y));
+  }
+  for (const k of [...state.wb.ents.keys()]) if (!wbKeys.has(k)) state.wb.ents.delete(k);
+  if (state.view && !state.insts.has(state.view)) state.view = null;
+  sfx.remove();
+}
+function canPlace(tool, c) {
+  if (!inGrid(c)) return 'außerhalb';
+  if (getRec(c)) return 'belegt';
+  if (!state.unlocked.has(tool) && !tool.startsWith('copy:')) return 'gesperrt';
+  if (state.view) {
+    if (tool === 'newbox' || tool.startsWith('copy:')) return 'Kisten in Kisten kommen später';
+  } else if (MACH[tool] && MACH[tool].fine) return 'Feinmechanik: nur in einer Kiste';
+  return null;
+}
+function placeAt(c, tool, dir) {
+  const why = canPlace(tool, c);
+  if (why) { state.toast = { text: why, t: 1.4 }; sfx.nope(); return false; }
+  pushUndo();
+  if (tool === 'newbox') {
+    const tpl = makeTemplate(), inst = makeInst(tpl.id); inst.born = state.t;
+    setRec(c, { kind: 'box', dir, instId: inst.id });
+    state.stats.boxes++;
+    sfx.place(); enterBox(inst.id); state.tool = null; return true;
+  }
+  if (tool.startsWith('copy:')) {
+    const inst = makeInst(Number(tool.slice(5))); inst.born = state.t;
+    setRec(c, { kind: 'box', dir, instId: inst.id }); state.wb.ents.get(key(c.x, c.y)).anim = 0.4;
+    state.stats.copies++; sfx.plopp(); return true;
+  }
+  setRec(c, { kind: tool, dir });
+  sfx.place(); return true;
+}
+function removeAt(c) {
+  const r = inGrid(c) && getRec(c);
+  if (!r || r.kind === 'source' || r.kind === 'order' || r.kind === 'inport' || r.kind === 'outport') { sfx.nope(); return; }
+  pushUndo();
+  if (r.kind === 'box') state.insts.delete(r.instId);
+  setRec(c, null); sfx.remove();
+}
+function rotateAt(c) {
+  const r = inGrid(c) && getRec(c);
+  if (!r || ['source', 'order', 'inport', 'outport'].includes(r.kind)) return false;
+  pushUndo(); r.dir = (r.dir + 1) % 4;
+  if (state.view) setRec(c, r); else { const e = state.wb.ents.get(key(c.x, c.y)); e.dir = r.dir; }
+  sfx.place(); return true;
+}
+function cycleFilter(c) {
+  const tpl = curTpl(), r = tpl.cells.get(key(c.x, c.y));
+  const known = ITEM_ORDER.filter(t => state.seen.has(t));
+  const list = [null, ...known];
+  pushUndo();
+  r.filter = list[(list.indexOf(r.filter) + 1) % list.length];
+  syncTpl(tpl); sfx.hand();
+}
+function handEmit(e) { if (push(state.wb, e, e.dir, e.res, null)) { e.anim = 0.2; sfx.hand(); } else sfx.nope(); }
+function enterBox(id) { state.view = id; state.dragging = null; state.cursor = { x: 1, y: 1 }; sfx.enter(); }
+function leaveBox() {
+  if (!state.view) return;
+  const inst = curInst(); inst.anim = 0.7; state.view = null; state.dragging = null;
+  const e = [...state.wb.ents.values()].find(x => x.instId === inst.id);
+  state.cursor = e ? { x: e.x, y: e.y } : { x: 1, y: 1 };
+  state.popFx = { inst: inst.id, t: 1.2 };
+  sfx.plopp();
+}
+function beltDragTo(c) {
+  const d = state.dragging; if (!d || !inGrid(c)) return;
+  while (d.last.x !== c.x || d.last.y !== c.y) {
+    const dx = Math.sign(c.x - d.last.x), dy = dx ? 0 : Math.sign(c.y - d.last.y);
+    const n = { x: d.last.x + dx, y: d.last.y + dy };
+    const dir = dx === 1 ? 0 : dx === -1 ? 2 : dy === 1 ? 1 : 3;
+    const lr = getRec(d.last);
+    if (lr && lr.kind === 'belt' && d.mine.has(key(d.last.x, d.last.y))) {
+      lr.dir = dir; if (state.view) setRec(d.last, lr); else state.wb.ents.get(key(d.last.x, d.last.y)).dir = dir;
+    }
+    state.dir = dir;
+    if (!getRec(n) && !canPlace('belt', n)) { setRec(n, { kind: 'belt', dir }); d.mine.add(key(n.x, n.y)); sfx.place(); }
+    d.last = n;
+  }
+}
+
+// ---- Scenes ------------------------------------------------------------------------------
+let scene, state;
+function reset() {
+  seed = Number(params.get('seed')) || CONFIG.seed;
+  state = {
+    t: 0, score: 0, gained: '',
+    templates: [], insts: new Map(), nextId: 1, view: null,
+    tool: null, dir: 0, cursor: { x: 1, y: 1 }, mouse: null, hover: null, lastInput: 'mouse',
+    unlocked: new Set(['belt', 'ofen', 'remove']), seen: new Set(['erz', 'kohle', 'holz']),
+    order: 0, delivered: 0, deliverTimes: [], orderStart: 0, orderLog: [], stock: {},
+    undo: [], dragging: null, toast: null, stampFx: null, popFx: null, basketPulse: 0,
+    finished: false, pendingResults: 0, stats: { boxes: 0, copies: 0 },
+  };
+  state.wb = makeWorkbench();
+}
+function hoverCell(p) {
+  const v = curView();
+  if (!p) return null;
+  const x = Math.floor((p.x - v.ox) / v.cs), y = Math.floor((p.y - v.oy) / v.cs);
+  return x >= 0 && y >= 0 && x < v.w && y < v.h ? { x, y } : null;
+}
+function toolAt(p) {
+  for (let i = 0; i < TOOLS.length; i++) {
+    const x = TB.x + i * (TB.w + TB.gap);
+    if (p.x >= x && p.x < x + TB.w && p.y >= TB.y && p.y < TB.y + TB.h) return TOOLS[i];
+  }
+  return null;
+}
+function shelfRows() {
+  const y0 = PANEL.y + 262;
+  return state.templates.map((t, i) => ({ tpl: t, x: PANEL.x + 12, y: y0 + 32 + i * 34, w: PANEL.w - 24, h: 31 })).slice(0, 3);
+}
+function selectTool(id) {
+  if (id && !state.unlocked.has(id)) {
+    const oi = ORDERS.findIndex(o => o.unlock.includes(id));
+    state.toast = { text: `Gesperrt – kommt mit Auftrag ${oi + 1}`, t: 1.6 }; sfx.nope(); return;
+  }
+  if (id === 'newbox' && state.view) { state.toast = { text: 'Kisten in Kisten kommen später', t: 1.6 }; sfx.nope(); return; }
+  state.tool = state.tool === id ? null : id; sfx.hand();
+}
+function act(c) {
+  const g = curGrid(), e = c && g.ents.get(key(c.x, c.y));
+  if (e && e.kind === 'source') { handEmit(e); return; }
+  if (e && e.kind === 'inport') { cycleFilter(c); return; }
+  const t = state.tool;
+  if (!t) { if (e && e.kind === 'box') state.toast = { text: 'Doppelklick oder E: hineinsteigen', t: 1.4 }; return; }
+  if (t === 'remove') { removeAt(c); return; }
+  if (t === 'belt') {
+    if (!inGrid(c)) return;
+    pushUndo();
+    const mine = new Set();
+    if (!getRec(c)) {
+      if (canPlace('belt', c)) { sfx.nope(); state.undo.pop(); return; }
+      setRec(c, { kind: 'belt', dir: state.dir }); mine.add(key(c.x, c.y)); sfx.place();
+    } else if (getRec(c).kind === 'belt') mine.add(key(c.x, c.y));
+    state.dragging = { last: { ...c }, mine };
+    return;
+  }
+  placeAt(c, t, state.dir);
+}
+function handleInput() {
+  while (pointerQ.length) {
+    const ev = pointerQ.shift();
+    if (ev.t === 'up') { state.dragging = null; continue; }
+    state.mouse = { x: ev.x, y: ev.y }; state.lastInput = 'mouse';
+    const c = hoverCell(ev);
+    if (ev.t === 'move') { if (state.dragging && ev.held) beltDragTo(c); else if (!ev.held) state.dragging = null; continue; }
+    if (ev.t === 'ctx') { if (c) removeAt(c); continue; }
+    if (ev.t === 'dbl') {
+      if (!state.view && c) { const e = state.wb.ents.get(key(c.x, c.y)); if (e && e.kind === 'box') enterBox(e.instId); }
+      continue;
+    }
+    // down
+    const tool = toolAt(ev); if (tool) { selectTool(tool.id); continue; }
+    if (state.view && ev.x >= 40 && ev.x < 300 && ev.y >= 12 && ev.y < 52) { leaveBox(); continue; }
+    if (!state.view) { const row = shelfRows().find(r => ev.x >= r.x && ev.x < r.x + r.w && ev.y >= r.y && ev.y < r.y + r.h); if (row) { state.tool = 'copy:' + row.tpl.id; sfx.hand(); continue; } }
+    if (c) act(c);
+  }
+  // keyboard
+  const v = curView(), cur = state.cursor;
+  const mv = (dx, dy) => { cur.x = Math.max(0, Math.min(v.w - 1, cur.x + dx)); cur.y = Math.max(0, Math.min(v.h - 1, cur.y + dy)); state.lastInput = 'key'; };
+  if (pressed('ArrowRight')) mv(1, 0); if (pressed('ArrowLeft')) mv(-1, 0);
+  if (pressed('ArrowDown')) mv(0, 1); if (pressed('ArrowUp')) mv(0, -1);
+  for (const t of TOOLS) if (pressed(t.key)) selectTool(t.id);
+  if (pressed('KeyQ')) state.tool = null;
+  const here = state.lastInput === 'key' ? cur : hoverCell(state.mouse);
+  if (pressed('Space')) {
+    state.lastInput = 'key';
+    if (state.tool === 'belt') { if (!getRec(cur) && !canPlace('belt', cur)) { pushUndo(); setRec(cur, { kind: 'belt', dir: state.dir }); sfx.place(); } }
+    else act({ ...cur });
+  }
+  if (pressed('KeyR')) { if (state.tool && state.tool !== 'remove') { state.dir = (state.dir + 1) % 4; sfx.hand(); } else if (here) rotateAt(here); }
+  if (pressed('KeyE') && !state.view && here) { const e = state.wb.ents.get(key(here.x, here.y)); if (e && e.kind === 'box') enterBox(e.instId); }
+  if (pressed('KeyC') && !state.view && here) { const e = state.wb.ents.get(key(here.x, here.y)); if (e && e.kind === 'box') { state.tool = 'copy:' + state.insts.get(e.instId).tpl; sfx.hand(); } }
+  if (pressed('Undo')) undo();
+  state.hover = here;
+}
+function seeItems() { for (const o of ORDERS.slice(0, state.order + 1)) { state.seen.add(o.item); MACH_OUT_SEEN(); } }
+function MACH_OUT_SEEN() { for (const k in MACH) if (state.unlocked.has(k)) state.seen.add(MACH[k].out); }
+
+const scenes = {
+  figures: {
+    update(dt) { state.t += dt; },
+    draw() { drawFigures(); },
+  },
+  title: {
+    update() {
+      if (pressed('Enter') || pressed('Space') || pointerQ.some(p => p.t === 'down')) { pointerQ.length = 0; reset(); scene = 'play'; }
+      pointerQ.length = 0; state.t += STEP;
+    },
+    draw() { drawTitle(); },
+  },
+  play: {
+    update(dt) {
+      if (pressed('KeyP')) { scene = 'pause'; return; }
+      if (pressed('Escape') || pressed('Backspace')) {
+        if (state.view) leaveBox(); else if (state.tool) state.tool = null; else { scene = 'pause'; return; }
+      }
+      handleInput();
+      seeItems();
+      state.t += dt;
+      simGrid(state.wb, null, dt);
+      for (const fx of ['toast', 'stampFx', 'popFx']) if (state[fx]) { state[fx].t -= dt; if (state[fx].t <= 0) state[fx] = null; }
+      if (state.basketPulse > 0) state.basketPulse -= dt;
+      if (state.pendingResults > 0) { state.pendingResults -= dt; if (state.pendingResults <= 0) { state.pendingResults = 0; scene = 'results'; } }
+    },
+    draw() { drawPlay(); },
+  },
+  pause: {
+    update() {
+      pointerQ.length = 0;
+      if (pressed('KeyP') || pressed('Escape') || pressed('Enter')) scene = 'play';
+      if (pressed('KeyR')) { reset(); scene = 'play'; }
+    },
+    draw() { drawPlay(); veil(); stampText('Pause', W / 2, H / 2 - 30, 64, P.ink, -0.05); text('P / Enter: weiter · R: Werkbank neu beginnen', W / 2, H / 2 + 40, 24, P.cream); },
+  },
+  results: {
+    update() {
+      pointerQ.length = 0;
+      if (pressed('Enter') || pressed('Space')) scene = 'play';
+      if (pressed('KeyR')) { reset(); scene = 'play'; }
+    },
+    draw() { drawPlay(); drawResults(); },
+  },
+};
+
+// ---- Drawing: textures ---------------------------------------------------------------------
+function mkCanvas(w, h, fn) { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); return c; }
+const corrugate = mkCanvas(96, 96, (g, w, h) => {
+  for (let x = 0; x < w; x += 6) { g.fillStyle = `rgba(80,50,20,${0.05 + 0.03 * (x % 12 === 0)})`; g.fillRect(x, 0, 2, h); }
+  for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(60,35,15,${0.05 + hash(i, 3) * 0.08})`; g.fillRect(hash(i, 1) * w, hash(i, 2) * h, 1.5, 1.5); }
+});
+const cardPat = ctx.createPattern(corrugate, 'repeat');
+const woodBg = mkCanvas(W, H, (g) => {
+  g.fillStyle = P.wood; g.fillRect(0, 0, W, H);
+  for (let y = 0; y < H; y += 4) {
+    const a = 0.04 + 0.05 * hash(y, 7);
+    g.strokeStyle = hash(y, 9) > 0.5 ? `rgba(40,20,5,${a})` : `rgba(255,220,170,${a * 0.6})`;
+    g.lineWidth = 1 + hash(y, 11) * 2; g.beginPath();
+    for (let x = 0; x <= W; x += 40) g.lineTo(x, y + Math.sin(x / 140 + y * 0.03) * 3);
+    g.stroke();
+  }
+  for (let i = 0; i < 5; i++) { // knots
+    const kx = hash(i, 21) * W, ky = hash(i, 22) * H;
+    for (let r = 4; r < 22; r += 4) { g.strokeStyle = 'rgba(50,25,8,0.15)'; g.beginPath(); g.ellipse(kx, ky, r * 2.2, r * 0.8, 0, 0, Math.PI * 2); g.stroke(); }
+  }
+  const lg = g.createRadialGradient(180, 60, 40, 380, 260, 1200);
+  lg.addColorStop(0, 'rgba(255,230,170,0.35)'); lg.addColorStop(1, 'rgba(20,8,0,0.35)');
+  g.fillStyle = lg; g.fillRect(0, 0, W, H);
+});
+
+// ---- Drawing: helpers ---------------------------------------------------------------------
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function roughRect(x, y, w, h, s) { // hand-cut cardboard edge
+  const j = (i) => (hash(s, i) - 0.5) * 3;
+  ctx.beginPath();
+  ctx.moveTo(x + j(1), y + j(2)); ctx.lineTo(x + w / 2 + j(3), y + j(4)); ctx.lineTo(x + w + j(5), y + j(6));
+  ctx.lineTo(x + w + j(7), y + h / 2 + j(8)); ctx.lineTo(x + w + j(9), y + h + j(10));
+  ctx.lineTo(x + w / 2 + j(11), y + h + j(12)); ctx.lineTo(x + j(13), y + h + j(14)); ctx.lineTo(x + j(15), y + h / 2 + j(16));
+  ctx.closePath();
+}
+function cardFill(fill, edge, lw = 1.5) {
+  ctx.fillStyle = fill; ctx.fill();
+  ctx.save(); ctx.clip(); ctx.globalAlpha = 0.9; ctx.fillStyle = cardPat; ctx.fill(); ctx.restore();
+  ctx.strokeStyle = edge; ctx.lineWidth = lw; ctx.stroke();
+}
+function tape(x, y, w, h, a = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = P.tape;
+  ctx.beginPath(); ctx.moveTo(-w / 2, -h / 2);
+  for (let i = 0; i <= 4; i++) ctx.lineTo(-w / 2 + w * i / 4, -h / 2 + (i % 2) * 1.5);
+  ctx.lineTo(w / 2, h / 2); for (let i = 4; i >= 0; i--) ctx.lineTo(-w / 2 + w * i / 4, h / 2 - (i % 2) * 1.5);
+  ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function stampText(s, x, y, size, color, rot = 0, align = 'center') {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  ctx.font = `bold ${size}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.globalAlpha = 0.9; ctx.fillStyle = color; ctx.fillText(s, 0, 0);
+  ctx.globalAlpha = 0.25; ctx.fillStyle = P.paper; ctx.fillText(s, 1.5, -1); // worn ink
+  ctx.restore();
+}
+function arrowStamp(len, col = P.cardEdge) { // drawn in local space, points +x
+  ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(len, 0); ctx.lineTo(len - 9, -7); ctx.lineTo(len - 9, 7); ctx.closePath(); ctx.fill();
+}
+function veil() { ctx.fillStyle = 'rgba(40,22,10,0.55)'; ctx.fillRect(0, 0, W, H); }
+
+// ---- Drawing: items (stamps: each its own ink and shape) -----------------------------------
+function drawItem(type, x, y, s, alpha = 1) {
+  const ink = ITEMS[type].ink, h = s / 2;
+  ctx.save(); ctx.translate(x, y); ctx.globalAlpha = alpha;
+  ctx.lineJoin = 'round';
+  switch (type) {
+    case 'erz': // a rough blue chunk with specks
+      ctx.rotate(0.2); ctx.fillStyle = ink; ctx.beginPath();
+      ctx.moveTo(-h, -h * 0.6); ctx.lineTo(-h * 0.3, -h); ctx.lineTo(h * 0.8, -h * 0.8); ctx.lineTo(h, h * 0.2); ctx.lineTo(h * 0.4, h); ctx.lineTo(-h * 0.8, h * 0.8); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(220,235,255,0.7)'; ctx.fillRect(-h * 0.4, -h * 0.4, h * 0.25, h * 0.25); ctx.fillRect(h * 0.25, h * 0.1, h * 0.2, h * 0.2);
+      break;
+    case 'kohle': // a dark faceted triangle
+      ctx.fillStyle = ink; ctx.beginPath(); ctx.moveTo(0, -h); ctx.lineTo(h, h * 0.8); ctx.lineTo(-h, h * 0.8); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(200,200,200,0.45)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(0, -h * 0.6); ctx.lineTo(h * 0.2, h * 0.6); ctx.stroke();
+      break;
+    case 'holz': // a log end with year rings
+      ctx.fillStyle = ink; ctx.beginPath(); ctx.ellipse(0, 0, h, h * 0.92, 0.3, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#cfe6c4'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(0, 0, h * 0.62, h * 0.55, 0.3, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(0, 0, h * 0.28, h * 0.25, 0.3, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(h * 0.1, -h * 0.1); ctx.lineTo(h * 0.8, -h * 0.55); ctx.stroke();
+      break;
+    case 'barren': // an ingot (trapezoid) with a shine
+      ctx.fillStyle = ink; ctx.beginPath(); ctx.moveTo(-h * 0.65, -h * 0.5); ctx.lineTo(h * 0.65, -h * 0.5); ctx.lineTo(h, h * 0.5); ctx.lineTo(-h, h * 0.5); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(235,240,250,0.8)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-h * 0.45, -h * 0.2); ctx.lineTo(h * 0.3, -h * 0.2); ctx.stroke();
+      break;
+    case 'brett': // a plank with grain and nails
+      ctx.rotate(-0.25); ctx.fillStyle = ink; ctx.fillRect(-h, -h * 0.38, h * 2, h * 0.76);
+      ctx.strokeStyle = 'rgba(255,230,190,0.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-h * 0.8, -h * 0.1); ctx.quadraticCurveTo(0, -h * 0.3, h * 0.8, -h * 0.05); ctx.moveTo(-h * 0.7, h * 0.15); ctx.quadraticCurveTo(0, 0, h * 0.7, h * 0.2); ctx.stroke();
+      ctx.fillStyle = '#5a3a1a'; ctx.fillRect(-h * 0.8, -h * 0.08, 2, 2); ctx.fillRect(h * 0.72, -h * 0.08, 2, 2);
+      break;
+    case 'zahnrad': { // a gear with eight teeth
+      ctx.fillStyle = ink; ctx.beginPath();
+      for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, r = i % 2 ? h * 0.72 : h; ctx.lineTo(Math.cos(a - 0.12) * r, Math.sin(a - 0.12) * r); ctx.lineTo(Math.cos(a + 0.12) * r, Math.sin(a + 0.12) * r); }
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = P.paper; ctx.beginPath(); ctx.arc(0, 0, h * 0.28, 0, Math.PI * 2); ctx.fill();
+      break;
+    }
+    case 'stab': // a dowel with end grain
+      ctx.rotate(-0.7); ctx.fillStyle = ink; rr(-h, -h * 0.22, h * 2, h * 0.44, h * 0.2); ctx.fill();
+      ctx.fillStyle = '#e8cf7a'; ctx.beginPath(); ctx.ellipse(h * 0.92, 0, h * 0.1, h * 0.2, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(90,60,10,0.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-h * 0.7, 0); ctx.lineTo(h * 0.6, 0); ctx.stroke();
+      break;
+    case 'kreisel': // a spinning top: handle, body, band, point
+      ctx.fillStyle = '#c49a1c'; ctx.fillRect(-h * 0.1, -h, h * 0.2, h * 0.5);
+      ctx.fillStyle = ink; ctx.beginPath(); ctx.moveTo(-h * 0.9, -h * 0.5); ctx.lineTo(h * 0.9, -h * 0.5); ctx.lineTo(h * 0.15, h * 0.8); ctx.lineTo(0, h); ctx.lineTo(-h * 0.15, h * 0.8); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#2a8a86'; ctx.beginPath(); ctx.moveTo(-h * 0.72, -h * 0.3); ctx.lineTo(h * 0.72, -h * 0.3); ctx.lineTo(h * 0.58, -h * 0.12); ctx.lineTo(-h * 0.58, -h * 0.12); ctx.closePath(); ctx.fill();
+      break;
+  }
+  ctx.restore();
+}
+
+// ---- Drawing: machines (cut-out cardboard, each with its own silhouette) -------------------
+function drawMachine(kind, cx, cy, cs, dir, e, t) {
+  const h = cs * 0.42, run = e ? e.status === 'run' : true;
+  ctx.save(); ctx.translate(cx, cy);
+  ctx.save(); ctx.rotate(dir * Math.PI / 2);
+  // shadow
+  ctx.fillStyle = 'rgba(40,20,5,0.25)'; rr(-h + 3, -h + 4, h * 2, h * 2, 6); ctx.fill();
+  const seedv = (e ? e.x * 31 + e.y * 7 : 3) + kind.length;
+  const body = run ? P.card : P.paper;
+  switch (kind) {
+    case 'ofen':
+      roughRect(-h, -h, h * 2, h * 2, seedv); cardFill(body, P.cardEdge);
+      ctx.fillStyle = run ? P.cardDark : 'rgba(0,0,0,0)'; ctx.strokeStyle = P.cardEdge; ctx.lineWidth = 1.5;
+      ctx.fillRect(-h * 0.85, -h * 0.85, h * 0.5, h * 0.5); ctx.strokeRect(-h * 0.85, -h * 0.85, h * 0.5, h * 0.5); // chimney
+      ctx.strokeStyle = 'rgba(110,70,40,0.5)'; ctx.lineWidth = 1; // brick lines
+      for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(-h * 0.8, i * h * 0.4 + h * 0.2); ctx.lineTo(h * 0.2, i * h * 0.4 + h * 0.2); ctx.stroke(); }
+      ctx.fillStyle = '#4a3426'; ctx.beginPath(); ctx.moveTo(h, -h * 0.45); ctx.arc(h, 0, h * 0.45, -Math.PI / 2, Math.PI / 2, true); ctx.closePath(); ctx.fill(); // mouth
+      if (run) { ctx.globalAlpha = 0.65 + 0.3 * Math.sin(t * 9 + seedv); ctx.fillStyle = P.glow; ctx.beginPath(); ctx.moveTo(h, -h * 0.28); ctx.arc(h, 0, h * 0.28, -Math.PI / 2, Math.PI / 2, true); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; }
+      break;
+    case 'saege':
+      roughRect(-h, -h * 0.75, h * 2, h * 1.5, seedv); cardFill(body, P.cardEdge);
+      ctx.save(); ctx.rotate(run ? t * 7 : 0); ctx.fillStyle = run ? '#ddd4c2' : P.paper; ctx.strokeStyle = P.cardEdge; ctx.lineWidth = 1.2; ctx.beginPath();
+      for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; ctx.lineTo(Math.cos(a) * h * 0.62, Math.sin(a) * h * 0.62); ctx.lineTo(Math.cos(a + 0.22) * h * 0.78, Math.sin(a + 0.22) * h * 0.78); }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = P.cardEdge; ctx.fillRect(-2, -2, 4, 4); ctx.restore();
+      break;
+    case 'presse':
+      roughRect(-h, -h, h * 2, h * 2, seedv); cardFill(body, P.cardEdge);
+      ctx.fillStyle = run ? P.cardDark : 'rgba(0,0,0,0)'; ctx.strokeStyle = P.cardEdge; ctx.lineWidth = 1.5;
+      for (const sy of [-1, 1]) { ctx.fillRect(-h * 0.8, sy * h * 0.62 - h * 0.12, h * 1.6, h * 0.24); ctx.strokeRect(-h * 0.8, sy * h * 0.62 - h * 0.12, h * 1.6, h * 0.24); } // pillars
+      { const ram = run ? Math.abs(Math.sin(t * 4 + seedv)) * h * 0.15 : 0;
+        ctx.fillStyle = run ? '#b0a48c' : 'rgba(0,0,0,0)'; ctx.fillRect(-h * 0.35 + ram, -h * 0.35, h * 0.7, h * 0.7); ctx.strokeRect(-h * 0.35 + ram, -h * 0.35, h * 0.7, h * 0.7); }
+      ctx.beginPath(); ctx.moveTo(-h * 0.6, 0); ctx.lineTo(-h * 0.95, 0); ctx.moveTo(-h * 0.78, -h * 0.25); ctx.lineTo(-h * 0.78, h * 0.25); ctx.stroke(); // screw handle
+      break;
+    case 'drehbank':
+      roughRect(-h, -h * 0.6, h * 2, h * 1.2, seedv); cardFill(body, P.cardEdge);
+      ctx.fillStyle = run ? P.cardDark : 'rgba(0,0,0,0)'; ctx.strokeStyle = P.cardEdge; ctx.lineWidth = 1.5;
+      ctx.fillRect(-h * 0.95, -h * 0.55, h * 0.6, h * 1.1); ctx.strokeRect(-h * 0.95, -h * 0.55, h * 0.6, h * 1.1); // headstock
+      ctx.fillRect(h * 0.45, -h * 0.3, h * 0.35, h * 0.6); ctx.strokeRect(h * 0.45, -h * 0.3, h * 0.35, h * 0.6); // tailstock
+      ctx.strokeStyle = '#7a5a2a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-h * 0.35, 0); ctx.lineTo(h * 0.45, 0); ctx.stroke();
+      if (run) { ctx.strokeStyle = 'rgba(255,240,200,0.8)'; ctx.lineWidth = 1.5; const o = (t * 20) % 8; for (let x = -h * 0.3 + o; x < h * 0.4; x += 8) { ctx.beginPath(); ctx.moveTo(x, -2); ctx.lineTo(x + 3, 2); ctx.stroke(); } }
+      break;
+    case 'montage':
+      roughRect(-h, -h, h * 2, h * 2, seedv); cardFill(body, P.cardEdge);
+      ctx.strokeStyle = P.cardEdge; ctx.fillStyle = run ? P.cardDark : 'rgba(0,0,0,0)'; ctx.lineWidth = 1.5;
+      { const sw = run ? Math.sin(t * 3 + seedv) * h * 0.08 : 0;
+        for (const sy of [-1, 1]) { ctx.beginPath(); ctx.moveTo(-h * 0.7, sy * h * 0.8); ctx.lineTo(h * 0.3, sy * h * 0.8); ctx.lineTo(h * 0.65, sy * (h * 0.25 + sw)); ctx.lineTo(h * 0.45, sy * (h * 0.2 + sw)); ctx.lineTo(h * 0.15, sy * h * 0.6); ctx.lineTo(-h * 0.7, sy * h * 0.6); ctx.closePath(); ctx.fill(); ctx.stroke(); } }
+      ctx.save(); ctx.translate(-h * 0.35, 0); ctx.rotate(run ? t * 2 : 0); ctx.fillStyle = run ? '#6f9d9a' : P.paper; ctx.beginPath();
+      for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, r = i % 2 ? h * 0.2 : h * 0.3; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+      ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+      break;
+    case 'verteiler':
+      ctx.beginPath(); ctx.moveTo(-h * 0.8, -h * 0.35); ctx.lineTo(-h * 0.35, -h * 0.35); ctx.lineTo(-h * 0.35, -h * 0.9); ctx.lineTo(h * 0.35, -h * 0.9); ctx.lineTo(h * 0.35, -h * 0.35);
+      ctx.lineTo(h * 0.9, -h * 0.35); ctx.lineTo(h * 0.9, h * 0.35); ctx.lineTo(h * 0.35, h * 0.35); ctx.lineTo(h * 0.35, h * 0.9); ctx.lineTo(-h * 0.35, h * 0.9); ctx.lineTo(-h * 0.35, h * 0.35); ctx.lineTo(-h * 0.8, h * 0.35); ctx.closePath();
+      cardFill(P.card, P.cardEdge);
+      ctx.save(); arrowStamp(h * 0.85, '#5a3d22'); ctx.rotate(Math.PI / 2); arrowStamp(h * 0.85, '#5a3d22'); ctx.rotate(-Math.PI); arrowStamp(h * 0.85, '#5a3d22'); ctx.restore();
+      break;
+  }
+  if (kind !== 'verteiler') { // output side
+    if (!run) { ctx.setLineDash([4, 3]); ctx.strokeStyle = P.pencil; ctx.lineWidth = 1.5; rr(-h - 2, -h - 2, h * 2 + 4, h * 2 + 4, 6); ctx.stroke(); ctx.setLineDash([]); }
+    arrowStamp(h + 7, '#5a3d22');
+  }
+  ctx.restore();
+  // status stamp, upright
+  if (e && kind !== 'verteiler') {
+    if (e.status === 'nofuel') { ctx.globalAlpha = 0.5 + 0.5 * Math.abs(Math.sin(t * 4)); drawItem('kohle', h * 0.6, -h * 0.6, 14); ctx.globalAlpha = 1; }
+    else if (e.status === 'blocked' || (e.status === 'starved' && e.prog === 0 && anyIn(e))) stampText('~', h * 0.68, -h * 0.62, 22, P.warn);
+  }
+  ctx.restore();
+}
+function anyIn(e) { for (const t in e.inb) if (e.inb[t] > 0) return true; return e.fuel > 0; }
+
+function drawBelt(e, cx, cy, cs, t) {
+  const h = cs / 2;
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(e.dir * Math.PI / 2);
+  ctx.fillStyle = '#b8935c'; ctx.fillRect(-h, -h * 0.62, cs, h * 1.24);
+  ctx.save(); ctx.beginPath(); ctx.rect(-h, -h * 0.62, cs, h * 1.24); ctx.clip();
+  const off = (e.status === 'jam' ? 0 : t * tune.belt_speed * cs) % 8;
+  ctx.strokeStyle = 'rgba(90,60,30,0.45)'; ctx.lineWidth = 2;
+  for (let x = -h - 8 + off; x < h + 8; x += 8) { ctx.beginPath(); ctx.moveTo(x, -h * 0.62); ctx.lineTo(x, h * 0.62); ctx.stroke(); }
+  ctx.restore();
+  ctx.strokeStyle = P.cardEdge; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-h, -h * 0.62); ctx.lineTo(h, -h * 0.62); ctx.moveTo(-h, h * 0.62); ctx.lineTo(h, h * 0.62); ctx.stroke();
+  ctx.fillStyle = 'rgba(90,60,30,0.35)'; ctx.beginPath(); ctx.moveTo(h * 0.25, 0); ctx.lineTo(-h * 0.1, -h * 0.25); ctx.lineTo(-h * 0.1, h * 0.25); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function drawBeltItems(e, cx, cy, cs) {
+  for (const it of e.items) {
+    const off = (it.p - 0.5) * cs;
+    drawItem(it.type, cx + DX[e.dir] * off, cy + DY[e.dir] * off, cs * 0.36);
+  }
+}
+function drawSource(e, cx, cy, cs, t) {
+  const h = cs * 0.42;
+  ctx.save(); ctx.translate(cx, cy);
+  const bob = e.anim > 0 ? -3 : 0;
+  ctx.fillStyle = 'rgba(40,20,5,0.25)'; ctx.beginPath(); ctx.ellipse(3, h * 0.9, h, h * 0.25, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.translate(0, bob);
+  ctx.beginPath(); // paper sack
+  ctx.moveTo(-h * 0.8, -h * 0.5); ctx.quadraticCurveTo(-h * 1.05, h * 0.9, -h * 0.4, h); ctx.lineTo(h * 0.4, h); ctx.quadraticCurveTo(h * 1.05, h * 0.9, h * 0.8, -h * 0.5);
+  ctx.lineTo(h * 0.35, -h * 0.75); ctx.lineTo(0, -h * 0.6); ctx.lineTo(-h * 0.35, -h * 0.75); ctx.closePath();
+  cardFill('#dcc49a', P.cardEdge);
+  ctx.strokeStyle = '#6a4a2a'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(-h * 0.5, -h * 0.55); ctx.lineTo(h * 0.5, -h * 0.55); ctx.stroke(); // string
+  drawItem(e.res, 0, h * 0.25, h * 0.95);
+  ctx.restore();
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(e.dir * Math.PI / 2); arrowStamp(h + 9, '#5a3d22'); ctx.restore();
+}
+function drawOrderBasket(e, cx, cy, cs, t) {
+  const h = cs * 0.44, pulse = state.basketPulse > 0 ? 1 + state.basketPulse * 0.4 : 1;
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(pulse, pulse);
+  ctx.fillStyle = 'rgba(40,20,5,0.25)'; rr(-h + 3, -h + 5, h * 2, h * 2, 10); ctx.fill();
+  rr(-h, -h, h * 2, h * 2, 10); ctx.fillStyle = '#b98b4e'; ctx.fill();
+  ctx.save(); ctx.clip(); ctx.strokeStyle = 'rgba(90,55,20,0.6)'; ctx.lineWidth = 3; // weave
+  for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(-h, i * 8); ctx.lineTo(h, i * 8 + 4); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(240,210,160,0.35)'; for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(i * 9, -h); ctx.lineTo(i * 9 + 3, h); ctx.stroke(); }
+  ctx.restore();
+  ctx.strokeStyle = '#6a4220'; ctx.lineWidth = 2.5; rr(-h, -h, h * 2, h * 2, 10); ctx.stroke();
+  ctx.fillStyle = P.cream; rr(-h * 0.6, -h * 0.6, h * 1.2, h * 1.2, 5); ctx.fill();
+  const o = ORDERS[state.order];
+  if (o) drawItem(o.item, 0, 0, h * 0.95); else stampText('✓', 0, 0, 26, P.ok);
+  ctx.restore();
+}
+function drawPort(e, cx, cy, cs, inst, out) {
+  const h = cs * 0.4;
+  ctx.save(); ctx.translate(cx, cy);
+  ctx.fillStyle = '#3e2a1a'; ctx.beginPath(); ctx.ellipse(out ? h * 0.35 : -h * 0.35, 0, h * 0.45, h * 0.7, 0, 0, Math.PI * 2); ctx.fill(); // punched hole
+  ctx.strokeStyle = '#e6d3a3'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = P.cream; rr(-h * 0.55, -h * 0.55, h * 1.1, h * 1.1, 4); ctx.fill(); ctx.strokeStyle = P.pencil; ctx.lineWidth = 1; ctx.stroke();
+  if (out) { const tpl = tplById(inst.tpl); if (tpl.lastOut) drawItem(tpl.lastOut, 0, 0, h * 0.9); else stampText('?', 0, 0, 18, P.pencil); }
+  else if (e.filter) drawItem(e.filter, 0, 0, h * 0.9);
+  else { ctx.setLineDash([3, 3]); ctx.strokeStyle = P.pencil; rr(-h * 0.35, -h * 0.35, h * 0.7, h * 0.7, 3); ctx.stroke(); ctx.setLineDash([]); stampText('?', 0, 0, 14, P.pencil); }
+  ctx.rotate(0); arrowStamp(h * 1.05, out ? P.ok : '#5a3d22');
+  ctx.restore();
+  if (!out && e.filter && inst.inbox[e.filter]) text('×' + inst.inbox[e.filter], cx - cs * 0.15, cy + cs * 0.38, 11, P.ink, 'center', 'bold');
+}
+function drawCarton(inst, cx, cy, cs, dir, t, big = false) {
+  const tpl = tplById(inst.tpl), h = cs * 0.44;
+  const sq = inst.anim > 0 ? 1 + Math.sin((0.7 - inst.anim) / 0.7 * Math.PI * 3) * inst.anim * 0.35 : 1;
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(sq, 2 - sq);
+  ctx.fillStyle = 'rgba(40,20,5,0.3)'; rr(-h + 4, -h + 5, h * 2, h * 2, 4); ctx.fill();
+  roughRect(-h, -h, h * 2, h * 2, inst.tpl * 13 + 5); cardFill('#c69a5e', P.cardEdge, 2);
+  ctx.strokeStyle = 'rgba(90,55,25,0.7)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-h, 0); ctx.lineTo(h, 0); ctx.stroke(); // flap seam
+  tape(0, 0, h * 0.5, h * 2.05, 0);
+  stampText(tpl.name, -h * 0.55, -h * 0.55, big ? 26 : 15, P.ink);
+  // label
+  ctx.fillStyle = P.cream; ctx.save(); ctx.rotate(-0.04); rr(-h * 0.1, h * 0.12, h * 1.02, h * 0.8, 3); ctx.fill(); ctx.strokeStyle = P.pencil; ctx.lineWidth = 0.8; ctx.stroke();
+  if (tpl.lastOut) drawItem(tpl.lastOut, h * 0.18, h * 0.52, h * 0.42);
+  const recent = state.t - inst.lastOut < tune.ok_recent;
+  if (recent) stampText('✓', h * 0.68, h * 0.5, big ? 18 : 13, P.ok); else if (instBusy(inst)) stampText('~', h * 0.68, h * 0.5, big ? 18 : 13, P.warn);
+  ctx.restore();
+  ctx.restore();
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(dir * Math.PI / 2); arrowStamp(h + 9, '#5a3d22'); ctx.restore();
+}
+function instBusy(inst) { for (const k in inst.inbox) if (inst.inbox[k]) return true; for (const e of inst.grid.ents.values()) if (e.items.length || e.outb.length || anyIn(e)) return true; return false; }
+
+// ---- Drawing: the scene ----------------------------------------------------------------------
+function drawBoard() {
+  const v = curView(), g = curGrid(), inst = curInst(), t = state.t;
+  const bw = v.w * v.cs, bh = v.h * v.cs;
+  if (!state.view) { // kraft-paper sheet taped on the bench
+    ctx.fillStyle = 'rgba(30,15,5,0.35)'; ctx.fillRect(v.ox - 10, v.oy - 6, bw + 24, bh + 22);
+    roughRect(v.ox - 14, v.oy - 12, bw + 28, bh + 26, 77); cardFill(P.kraft, P.kraftDark, 1);
+    tape(v.ox - 6, v.oy - 6, 60, 18, -0.6); tape(v.ox + bw + 6, v.oy - 6, 60, 18, 0.6);
+    tape(v.ox - 6, v.oy + bh + 8, 60, 18, 0.6); tape(v.ox + bw + 6, v.oy + bh + 8, 60, 18, -0.6);
+  } else { // inside a box: open flaps around the floor
+    const m = 34;
+    const flap = (pts, col) => { ctx.beginPath(); pts.forEach(([x, y]) => ctx.lineTo(x, y)); ctx.closePath(); cardFill(col, P.cardEdge, 2); };
+    flap([[v.ox - m, v.oy - m * 0.6], [v.ox + bw + m, v.oy - m * 0.6], [v.ox + bw, v.oy], [v.ox, v.oy]], '#a77a42');
+    flap([[v.ox - m, v.oy + bh + m * 0.6], [v.ox + bw + m, v.oy + bh + m * 0.6], [v.ox + bw, v.oy + bh], [v.ox, v.oy + bh]], '#9a6e38');
+    flap([[v.ox - m * 1.6, v.oy - m * 0.6], [v.ox, v.oy], [v.ox, v.oy + bh], [v.ox - m * 1.6, v.oy + bh + m * 0.6]], '#b4874c');
+    flap([[v.ox + bw + m * 1.6, v.oy - m * 0.6], [v.ox + bw, v.oy], [v.ox + bw, v.oy + bh], [v.ox + bw + m * 1.6, v.oy + bh + m * 0.6]], '#b4874c');
+    ctx.beginPath(); ctx.rect(v.ox, v.oy, bw, bh); cardFill('#d6b47c', P.cardEdge, 2);
+    const sh = ctx.createLinearGradient(v.ox, v.oy, v.ox, v.oy + 40); sh.addColorStop(0, 'rgba(40,20,5,0.35)'); sh.addColorStop(1, 'rgba(40,20,5,0)');
+    ctx.fillStyle = sh; ctx.fillRect(v.ox, v.oy, bw, 40);
+  }
+  // pencil grid
+  ctx.strokeStyle = 'rgba(90,70,50,0.35)'; ctx.lineWidth = 1;
+  for (let x = 0; x <= v.w; x++) { ctx.beginPath(); ctx.moveTo(v.ox + x * v.cs + (hash(x, 1) - 0.5), v.oy); ctx.lineTo(v.ox + x * v.cs + (hash(x, 2) - 0.5) * 2, v.oy + bh); ctx.stroke(); }
+  for (let y = 0; y <= v.h; y++) { ctx.beginPath(); ctx.moveTo(v.ox, v.oy + y * v.cs + (hash(y, 3) - 0.5)); ctx.lineTo(v.ox + bw, v.oy + y * v.cs + (hash(y, 4) - 0.5) * 2); ctx.stroke(); }
+  const cc = (e) => [v.ox + (e.x + 0.5) * v.cs, v.oy + (e.y + 0.5) * v.cs];
+  for (const e of g.ents.values()) if (e.kind === 'belt') drawBelt(e, ...cc(e), v.cs, t);
+  for (const e of g.ents.values()) if (e.kind === 'belt') drawBeltItems(e, ...cc(e), v.cs);
+  for (const e of g.ents.values()) {
+    const [x, y] = cc(e);
+    if (MACH[e.kind] || e.kind === 'verteiler') { drawMachine(e.kind, x, y, v.cs, e.dir, e, t); if (e.kind === 'verteiler' && e.buf) drawItem(e.buf, x, y, v.cs * 0.3); }
+    else if (e.kind === 'source') drawSource(e, x, y, v.cs, t);
+    else if (e.kind === 'order') drawOrderBasket(e, x, y, v.cs, t);
+    else if (e.kind === 'box') drawCarton(state.insts.get(e.instId), x, y, v.cs, e.dir, t);
+    else if (e.kind === 'inport') drawPort(e, x, y, v.cs, inst, false);
+    else if (e.kind === 'outport') drawPort(e, x, y, v.cs, inst, true);
+  }
+  // ghost / cursor
+  const c = state.hover;
+  if (c) {
+    const [x, y] = [v.ox + (c.x + 0.5) * v.cs, v.oy + (c.y + 0.5) * v.cs];
+    const tool = state.tool;
+    if (tool && tool !== 'remove' && !getRec(c)) {
+      const bad = canPlace(tool === 'belt' ? 'belt' : tool, c);
+      ctx.globalAlpha = bad ? 0.3 : 0.55;
+      if (tool === 'belt') drawBelt({ dir: state.dir, status: 'jam' }, x, y, v.cs, t);
+      else if (tool === 'newbox' || tool.startsWith('copy:')) { ctx.save(); ctx.translate(x, y); ctx.rotate(state.dir * Math.PI / 2); roughRect(-v.cs * 0.42, -v.cs * 0.42, v.cs * 0.84, v.cs * 0.84, 9); cardFill('#c69a5e', P.cardEdge); arrowStamp(v.cs * 0.5, '#5a3d22'); ctx.restore(); }
+      else drawMachine(tool, x, y, v.cs, state.dir, null, t);
+      ctx.globalAlpha = 1;
+      if (bad) { ctx.strokeStyle = P.pencil; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 12, y - 12); ctx.lineTo(x + 12, y + 12); ctx.moveTo(x + 12, y - 12); ctx.lineTo(x - 12, y + 12); ctx.stroke(); }
+    }
+    ctx.strokeStyle = state.lastInput === 'key' ? P.ink : 'rgba(59,42,28,0.55)'; ctx.lineWidth = state.lastInput === 'key' ? 3 : 2;
+    ctx.setLineDash([6, 4]); ctx.strokeRect(v.ox + c.x * v.cs + 2, v.oy + c.y * v.cs + 2, v.cs - 4, v.cs - 4); ctx.setLineDash([]);
+  }
+}
+function drawTopBar() {
+  ctx.fillStyle = 'rgba(30,15,5,0.35)'; ctx.fillRect(0, 58, W, 4);
+  roughRect(-6, -6, W + 12, 64, 501); cardFill('#b98b4e', P.cardEdge, 2);
+  if (state.view) {
+    const inst = curInst(), tpl = tplById(inst.tpl);
+    rr(40, 12, 260, 40, 6); ctx.fillStyle = P.cream; ctx.fill(); ctx.strokeStyle = P.cardEdge; ctx.stroke();
+    text('‹ Zurück zur Werkbank (Esc)', 170, 32, 17, P.ink, 'center', 'bold');
+    stampText(`Werkbank › Kiste ${tpl.name}`, 320, 32, 24, P.ink, -0.01, 'left');
+    const n = tplCopies(tpl); text(n > 1 ? `Vorlage: Änderungen gelten für alle ${n} Exemplare` : 'Vorlage: Kopien ändern sich mit', 760, 32, 15, '#4a3020', 'left');
+  } else {
+    stampText('KISTENWERK', 40, 32, 30, P.ink, -0.02, 'left');
+    text(hint(), 270, 32, 16, '#3a2414', 'left');
+  }
+  text('P: Pause  M: Ton', W - 20, 32, 14, '#4a3020', 'right');
+}
+function hint() {
+  const wbs = [...state.wb.ents.values()];
+  const has = k => wbs.some(e => e.kind === k);
+  if (state.finished) return 'Alle Aufträge erledigt – baue frei weiter.';
+  if (!has('ofen')) return 'Wähle den Ofen (Taste 2) und setze ihn auf die Werkbank.';
+  if (state.order === 0 && state.delivered === 0) {
+    if (!has('belt')) return 'Band (Taste 1): ziehe vom Erz-Sack zum Ofen. Kohle braucht er auch!';
+    return 'Ofen-Pfeil = Ausgang. Ein Band vom Ofen zum Korb rechts liefert Barren.';
+  }
+  if (state.order === 1 && !has('box')) return 'Die Presse ist Feinmechanik: Neue Kiste (Taste 8) anlegen und hineinbauen.';
+  if (state.order === 1) return 'Barren in die Kiste, Zahnräder heraus. Doppelklick: hinein.';
+  if (state.order === 4 && state.stats.copies === 0) return 'Mehr Tempo? Klicke die Kiste im Regal und setze eine Kopie.';
+  return 'Doppelklick: in Kiste · Rechtsklick: aufheben · R: drehen · Strg+Z: zurück';
+}
+function boxHint() {
+  const tpl = curTpl();
+  if (![...tpl.cells.values()].some(r => r.kind === 'inport' && r.filter)) return 'Klicke einen Eingang links: was soll hinein?';
+  if (tplCellsUsed(tpl) === 0) return 'Baue die Kette bis zum Ausgang rechts.';
+  return 'Läuft es? Esc: zurück – draußen ist es nur noch eine Kiste.';
+}
+function drawPanel() {
+  const x = PANEL.x, y = PANEL.y, w = PANEL.w, t = state.t;
+  // order clipboard
+  ctx.fillStyle = 'rgba(30,15,5,0.35)'; ctx.fillRect(x + 6, y + 6, w, 244);
+  rr(x, y, w, 244, 6); ctx.fillStyle = '#8f6236'; ctx.fill();
+  roughRect(x + 10, y + 18, w - 20, 218, 303); ctx.fillStyle = P.cream; ctx.fill(); ctx.strokeStyle = P.pencil; ctx.lineWidth = 1; ctx.stroke();
+  rr(x + w / 2 - 50, y - 6, 100, 26, 5); ctx.fillStyle = '#9aa0a6'; ctx.fill(); ctx.strokeStyle = '#5c6066'; ctx.stroke();
+  const o = ORDERS[state.order];
+  text('AUFTRAG', x + 28, y + 42, 16, P.pencil, 'left', 'bold');
+  text(`${Math.min(state.order + 1, ORDERS.length)} / ${ORDERS.length}`, x + w - 28, y + 42, 16, P.pencil, 'right', 'bold');
+  if (o) {
+    drawItem(o.item, x + 66, y + 100, 58);
+    text(`${tune[o.n]} × ${ITEMS[o.item].name}`, x + 120, y + 86, 30, P.ink, 'left', 'bold');
+    text(`geliefert: ${state.delivered} / ${tune[o.n]}`, x + 120, y + 118, 18, '#4a3020', 'left');
+    const recent = state.deliverTimes.filter(s => s > state.t - tune.rate_window).length;
+    const span = Math.min(tune.rate_window, Math.max(1, state.t - state.orderStart));
+    text(`Tempo: ${(recent * 60 / span).toFixed(1)} / min`, x + 120, y + 144, 16, '#4a3020', 'left');
+    // progress stamps
+    const n = tune[o.n], k = Math.min(n, 20), sz = Math.min(18, (w - 60) / k);
+    for (let i = 0; i < k; i++) {
+      const filled = state.delivered >= Math.ceil((i + 1) * n / k);
+      const px = x + 30 + i * sz + sz / 2, py = y + 182;
+      if (filled) drawItem(o.item, px, py, sz * 0.9); else { ctx.strokeStyle = 'rgba(123,102,80,0.6)'; ctx.setLineDash([2, 2]); ctx.strokeRect(px - sz * 0.4, py - sz * 0.4, sz * 0.8, sz * 0.8); ctx.setLineDash([]); }
+    }
+    const nextUnlock = o.unlock.length ? 'Belohnung: ' + o.say : o.say;
+    text(nextUnlock, x + 28, y + 214, 14, '#4a3020', 'left');
+  } else {
+    stampText('Alles erledigt!', x + w / 2, y + 110, 34, P.ok, -0.06);
+    text('Baue frei weiter oder optimiere deine Kisten.', x + w / 2, y + 160, 16, '#4a3020');
+  }
+  for (let i = 0; i < state.order && i < ORDERS.length; i++) stampText('✓', x + 30 + i * 16, y + 62, 13, P.ok);
+  if (state.stampFx) { const a = Math.min(1, state.stampFx.t); ctx.globalAlpha = a; stampText(state.stampFx.text, x + w / 2, y + 120, 28, P.ok, -0.12); ctx.globalAlpha = 1; }
+
+  // shelf of templates (Kisten-Regal)
+  const sy = y + 262;
+  ctx.fillStyle = 'rgba(30,15,5,0.35)'; ctx.fillRect(x + 6, sy + 6, w, 140);
+  roughRect(x, sy, w, 140, 404); cardFill('#b48450', P.cardEdge, 2);
+  stampText('KISTEN-REGAL', x + 14, sy + 18, 16, P.ink, 0, 'left');
+  if (!state.templates.length) text(state.unlocked.has('newbox') ? 'Noch leer. Taste 8: Neue Kiste.' : 'Kommt mit Auftrag 1.', x + 14, sy + 60, 15, '#3a2414', 'left');
+  for (const row of shelfRows()) {
+    const tpl = row.tpl, sel = state.tool === 'copy:' + tpl.id;
+    rr(row.x, row.y, row.w, row.h, 5); ctx.fillStyle = sel ? '#f7efd9' : 'rgba(243,232,208,0.85)'; ctx.fill();
+    ctx.strokeStyle = sel ? P.ok : P.cardEdge; ctx.lineWidth = sel ? 3 : 1; ctx.stroke();
+    roughRect(row.x + 8, row.y + 3, 25, 25, tpl.id); cardFill('#c69a5e', P.cardEdge); stampText(tpl.name, row.x + 20, row.y + 15, 13, P.ink);
+    text('→', row.x + 48, row.y + 15, 16, P.pencil);
+    if (tpl.lastOut) drawItem(tpl.lastOut, row.x + 70, row.y + 15, 22); else text('?', row.x + 70, row.y + 15, 16, P.pencil);
+    let best = 0; for (const i of state.insts.values()) if (i.tpl === tpl.id) best = Math.max(best, instRate(i));
+    text(`${best.toFixed(1)}/min · ${tplCellsUsed(tpl)} Felder · ×${tplCopies(tpl)}`, row.x + 92, row.y + 15, 15, P.ink, 'left');
+    text(state.view ? '' : 'klicken: Kopie setzen', row.x + row.w - 8, row.y + 15, 12, P.pencil, 'right');
+  }
+  // info about the hovered piece
+  drawInfo(x, sy + 148, w, 58);
+}
+function describe(e, inst) {
+  if (!e) return null;
+  const st = { run: 'läuft', starved: 'wartet auf ' + (e.wait ? ITEMS[e.wait].name : '…'), nofuel: 'keine Kohle – wartet', blocked: 'Ausgang blockiert', jam: 'Stau', idle: 'bereit' }[e.status] || '';
+  if (MACH[e.kind]) {
+    const d = MACH[e.kind], ins = Object.entries(d.in).map(([t, n]) => `${n} ${ITEMS[t].name}`).join(' + ');
+    return [`${d.name}: ${ins}${d.fuel ? ' + Kohle' : ''} → 1 ${ITEMS[d.out].name} (${tune[d.time]} s)`, st + (e.outb.length ? ` · fertig: ${e.outb.length}` : '')];
+  }
+  if (e.kind === 'belt') return ['Band', e.items.length ? `${e.items.length} Teile` + (e.status === 'jam' ? ' · Stau' : '') : 'leer'];
+  if (e.kind === 'verteiler') return ['Verteiler: verteilt abwechselnd nach vorne, links, rechts', e.buf ? 'hält ' + ITEMS[e.buf].name : 'leer'];
+  if (e.kind === 'source') return [`Quelle: ${ITEMS[e.res].name}`, 'Klick: eins von Hand · liefert von selbst aufs Band'];
+  if (e.kind === 'order') return ['Auftragskorb', 'nimmt alles an · zählt nur den Auftrag'];
+  if (e.kind === 'inport') return ['Eingang', e.filter ? `lässt ${ITEMS[e.filter].name} hinein (Klick: ändern)` : 'Klick: festlegen, was hinein soll'];
+  if (e.kind === 'outport') return ['Ausgang', 'was hier ankommt, kommt draußen aus der Kiste'];
+  if (e.kind === 'box') {
+    const bi = state.insts.get(e.instId), tpl = tplById(bi.tpl);
+    const ins = [...tplInputs(tpl)].map(t => ITEMS[t].name).join(', ') || 'noch nichts';
+    return [`Kiste ${tpl.name}: nimmt ${ins} · ${instRate(bi).toFixed(1)}/min · ${tplCellsUsed(tpl)} Felder`, 'Doppelklick / E: hinein · C: Kopie · R: drehen'];
+  }
+  return null;
+}
+function drawInfo(x, y, w, h) {
+  rr(x, y, w, h, 5); ctx.fillStyle = 'rgba(243,232,208,0.92)'; ctx.fill(); ctx.strokeStyle = P.cardEdge; ctx.lineWidth = 1; ctx.stroke();
+  const c = state.hover, g = curGrid();
+  const e = c ? g.ents.get(key(c.x, c.y)) : null;
+  const d = describe(e, curInst());
+  if (state.toast) { text(state.toast.text, x + w / 2, y + h / 2, 18, '#7a5a10', 'center', 'bold'); return; }
+  if (d) { text(d[0], x + 12, y + 18, 14, P.ink, 'left', 'bold'); text(d[1], x + 12, y + 40, 14, '#4a3020', 'left'); }
+  else if (state.view) text(boxHint(), x + 12, y + h / 2, 15, P.ink, 'left');
+  else if (state.tool) text(state.tool === 'remove' ? 'Abriss: klicke ein Teil an' : 'R: drehen · Q / Esc: Werkzeug weglegen', x + 12, y + h / 2, 15, P.ink, 'left');
+  else text('Zeige auf ein Teil für Details.', x + 12, y + h / 2, 15, '#4a3020', 'left');
+}
+function drawToolbar() {
+  const t = state.t;
+  for (let i = 0; i < TOOLS.length; i++) {
+    const tool = TOOLS[i], x = TB.x + i * (TB.w + TB.gap), y = TB.y;
+    const locked = !state.unlocked.has(tool.id), sel = state.tool === tool.id;
+    const fineHere = MACH[tool.id] && MACH[tool.id].fine && !state.view;
+    const yy = sel ? y - 8 : y;
+    ctx.fillStyle = 'rgba(30,15,5,0.35)'; ctx.fillRect(x + 5, y + 6, TB.w, TB.h);
+    roughRect(x, yy, TB.w, TB.h, 600 + i); ctx.fillStyle = locked ? '#d9ccb2' : P.cream; ctx.fill(); ctx.strokeStyle = sel ? P.ok : P.cardEdge; ctx.lineWidth = sel ? 3 : 1.5; ctx.stroke();
+    if (sel) tape(x + TB.w / 2, yy + 2, 50, 14, 0.05);
+    const cx = x + TB.w / 2, cy = yy + 64;
+    ctx.globalAlpha = locked ? 0.35 : (fineHere ? 0.55 : 1);
+    if (tool.id === 'belt') drawBelt({ dir: 0, status: 'run' }, cx, cy, 64, t * 0.5);
+    else if (tool.id === 'newbox') { roughRect(cx - 27, cy - 27, 54, 54, 41); cardFill('#c69a5e', P.cardEdge, 2); tape(cx, cy, 14, 56, 0); stampText('+', cx - 15, cy - 15, 18, P.ink); }
+    else if (tool.id === 'remove') { ctx.save(); ctx.translate(cx, cy); ctx.rotate(-0.6); rr(-26, -12, 52, 24, 5); ctx.fillStyle = '#e7a9b8'; ctx.fill(); ctx.fillStyle = '#5c6f80'; ctx.fillRect(4, -12, 22, 24); ctx.strokeStyle = P.cardEdge; ctx.lineWidth = 1.5; rr(-26, -12, 52, 24, 5); ctx.stroke(); ctx.restore(); }
+    else drawMachine(tool.id, cx, cy, 64, 0, null, t);
+    ctx.globalAlpha = 1;
+    if (locked) { // padlock
+      ctx.strokeStyle = P.ink; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy - 6, 9, Math.PI, 0); ctx.stroke();
+      ctx.fillStyle = P.ink; rr(cx - 13, cy - 6, 26, 20, 3); ctx.fill();
+    }
+    stampText(tool.n, x + 14, yy + 16, 16, P.pencil);
+    text(tool.name, cx, yy + 116, 17, locked ? P.pencil : P.ink, 'center', 'bold');
+    if (locked) { const oi = ORDERS.findIndex(o => o.unlock.includes(tool.id)); text(`ab Auftrag ${oi + 2}`, cx, yy + 138, 12, P.pencil); }
+    else if (fineHere) text('nur in Kisten', cx, yy + 138, 12, '#7a5a10', 'center', 'bold');
+    else if (sel && tool.id !== 'remove' && tool.id !== 'newbox') { ctx.save(); ctx.translate(cx, yy + 138); ctx.rotate(state.dir * Math.PI / 2); arrowStamp(10, P.ok); ctx.restore(); text('R', cx + 26, yy + 138, 12, P.pencil); }
+  }
+  if (state.tool && state.tool.startsWith('copy:')) {
+    const tpl = tplById(Number(state.tool.slice(5)));
+    if (tpl) text(`Kopie von Kiste ${tpl.name}: auf ein freies Feld klicken · R: drehen`, PANEL.x + PANEL.w, TB.y - 12, 14, P.cream, 'right', 'bold');
+  }
+}
+function drawPopFx() {
+  if (!state.popFx) return;
+  const e = [...state.wb.ents.values()].find(x => x.instId === state.popFx.inst); if (!e) return;
+  const a = Math.min(1, state.popFx.t), x = WB.ox + (e.x + 0.5) * WB.cs, y = WB.oy + (e.y + 0.5) * WB.cs - 40 - (1.2 - state.popFx.t) * 20;
+  ctx.globalAlpha = a; stampText('Plopp!', x, y, 26, P.ink, -0.15); ctx.globalAlpha = 1;
+}
+function drawPlay() {
+  ctx.drawImage(woodBg, 0, 0, W, H);
+  drawBoard(); drawPanel(); drawToolbar(); drawTopBar(); drawPopFx();
+}
+function drawTitle() {
+  ctx.drawImage(woodBg, 0, 0, W, H);
+  const t = state ? state.t : 0;
+  // a big carton with the name
+  ctx.fillStyle = 'rgba(30,15,5,0.4)'; ctx.fillRect(W / 2 - 330, 76, 680, 220);
+  roughRect(W / 2 - 340, 64, 680, 220, 9001); cardFill('#c69a5e', P.cardEdge, 3);
+  tape(W / 2, 174, 70, 226, 0);
+  stampText('KISTENWERK', W / 2, 150, 92, P.ink, -0.03);
+  text('Bau Ketten in Kisten. Jede fertige Kiste wird eine neue Maschine.', W / 2, 238, 22, '#3a2414');
+  // a little demo row: items into a box, a gear out
+  const y = 352, ph = (t * 0.6) % 1;
+  drawItem('erz', W / 2 - 220 + ph * 60, y, 26); drawItem('kohle', W / 2 - 160 + ph * 60, y, 26);
+  drawCarton({ tpl: -1, anim: 0, lastOut: t, inbox: {}, grid: { ents: new Map() } }, W / 2, y, 90, 0, t, true);
+  drawItem('zahnrad', W / 2 + 100 + ph * 60, y, 28); drawItem('kreisel', W / 2 + 170 + ph * 60, y, 28);
+  // controls on a paper note
+  roughRect(W / 2 - 330, 420, 660, 230, 9002); ctx.fillStyle = P.cream; ctx.fill(); ctx.strokeStyle = P.pencil; ctx.stroke();
+  tape(W / 2 - 300, 424, 60, 16, -0.4); tape(W / 2 + 300, 424, 60, 16, 0.4);
+  CONTROLS.forEach((c, i) => text(c, W / 2, 452 + i * 30, 18, P.ink));
+  stampText('Enter oder Klick: Loslegen', W / 2, 620, 26, P.ok, -0.02);
+}
+// the title's demo carton needs a template entry
+function titleTpl() { return { id: -1, name: 'A', cells: new Map(), lastOut: 'zahnrad', made: 1 }; }
+const _tplById = tplById;
+tplById = function (id) { return id === -1 ? titleTpl() : _tplById(id); };
+function drawResults() {
+  veil();
+  roughRect(W / 2 - 300, 130, 600, 420, 7001); cardFill('#c69a5e', P.cardEdge, 3);
+  roughRect(W / 2 - 270, 160, 540, 360, 7002); ctx.fillStyle = P.cream; ctx.fill();
+  stampText(state.gained || 'Werkstatt fertig!', W / 2, 210, 44, P.ok, -0.04);
+  const mins = Math.floor(state.t / 60), secs = Math.floor(state.t % 60);
+  const lines = [
+    `Zeit: ${mins} min ${secs} s`,
+    `Kisten-Vorlagen gebaut: ${state.templates.length}`,
+    `Kopien gesetzt: ${state.stats.copies}`,
+    `Felder in allen Vorlagen: ${state.templates.reduce((s, t) => s + tplCellsUsed(t), 0)}`,
+  ];
+  lines.forEach((l, i) => text(l, W / 2, 280 + i * 36, 22, P.ink));
+  text('Enter: weiterbauen · R: neu beginnen', W / 2, 480, 20, '#4a3020', 'center', 'bold');
+}
+function drawFigures() {
+  ctx.drawImage(woodBg, 0, 0, W, H);
+  const t = state.t;
+  const row = (y, list) => list.forEach(([label, fn], i) => { const x = 110 + i * 150; fn(x, y); text(label, x, y + 52, 16, P.cream, 'center', 'bold'); });
+  row(110, ITEM_ORDER.map(k => [ITEMS[k].name, (x, y) => drawItem(k, x, y, 46)]));
+  row(270, [...Object.keys(MACH), 'verteiler'].map(k => [MACH[k] ? MACH[k].name : 'Verteiler', (x, y) => drawMachine(k, x, y, 90, 0, null, t)])
+    .concat([['steht (Umriss)', (x, y) => drawMachine('ofen', x, y, 90, 0, { status: 'nofuel', x: 1, y: 1, inb: {}, fuel: 0, prog: 0 }, t)]]));
+  row(440, [
+    ['Erz-Quelle', (x, y) => drawSource({ res: 'erz', dir: 0, anim: 0 }, x, y, 90, t)],
+    ['Holz-Quelle', (x, y) => drawSource({ res: 'holz', dir: 0, anim: 0 }, x, y, 90, t)],
+    ['Auftragskorb', (x, y) => drawOrderBasket({}, x, y, 90, t)],
+    ['Kiste (außen)', (x, y) => drawCarton({ tpl: -1, anim: 0, lastOut: t, inbox: {}, grid: { ents: new Map() } }, x, y, 90, 0, t, true)],
+    ['Band', (x, y) => drawBelt({ dir: 0, status: 'run' }, x, y, 90, t)],
+  ]);
+  stampText('Figuren', W / 2, 640, 30, P.cream);
+}
+
+// ---- Loop: fixed step, frame time clamped ---------------------------------------------
+function step() {
+  if (pressed('KeyM')) { setMuted(!muted); hit.delete('KeyM'); }
+  scenes[scene].update(STEP); hit.clear();
+}
+let last, acc = 0, ALPHA = 1;
+function tick() {
+  const now = clock.now();
+  acc += Math.min(now - last, 0.25); last = now;
+  while (acc >= STEP) { step(); acc -= STEP; }
+  ALPHA = acc / STEP;
+  drawFrame();
+}
+function drawFrame() { scenes[scene].draw(); }
+function frame() { tick(); requestAnimationFrame(frame); }
+function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }
+
+// ---- What a check can read and drive (?manual=1 stops the loop; players never see it) ----
+window.game = {
+  get scene() { return scene; },
+  get state() { return state; },
+  press(code) { hit.add(code); },
+  hold(code, on) { on ? down.add(code) : down.delete(code); },
+  get events() { return events; },
+  step(n = 1, draw = true, alpha = 1) {
+    for (let i = 0; i < n; i++) step();
+    if (draw) { ALPHA = alpha; drawFrame(); }
+  },
+};
+
+reset();
+scene = params.get('scene') || 'title';
+last = clock.now();
+if (params.get('manual') === '1') drawFrame();
+else { requestAnimationFrame(frame); setInterval(timer, 50); }
+</script>
+</body>
+</html>

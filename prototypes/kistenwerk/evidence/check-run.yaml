@@ -1,0 +1,138 @@
+# The one-shot's small check (check-run/1).
+# Written by one-shot-check.sh --record: the results are /prototype's reading of
+# evidence/self-check.tsv; never edited by hand.
+kind: check-run/1
+engine: web
+browser: "HeadlessChrome/158.0.0.0"
+time: "2026-12-18 22:22:07"
+checks:
+  - id: boots
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: shot
+    result: pass
+    evidence:
+      - "evidence/play.png"
+  - id: outlines
+    result: pass
+    evidence:
+      - "evidence/figures.png"
+  - id: brief-words
+    result: pass
+    evidence:
+      - "evidence/brief-words.tsv"
+  - id: emoji
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: nearest-game
+    result: pass
+    evidence:
+      - "evidence/nearest-game.txt"
+brief_checklist:
+  - id: L1
+    result: pass
+    evidence: "evidence/box-outside.png"
+    item: "Look: „Pappe & Stempel“: alles sieht aus wie am Küchentisch aus Pappe, Klebeband und Stempelkissen gebastelt. Werkbank = Holztisch mit warmem Licht von oben links; Kisten = Pappkartons mit Klebestreifen und Etikett, innen die Kartoninnenseite mit aufgezeichnetem Bleistift-Raster. Palette: Grundwelt Packpapier-Braun, Creme, Holz (neutral); Ressourcen tragen Stempelfarbe *und* eigene Form (Erz = blaues Quadrat, Kohle = schwarzes Dreieck, Holz = grüner Kreis-Stempel mit Jahresring, Barren/Bretter/Zahnräder als eigene Stempelformen); Status: grünes „✓“, gelbes „~“, kein Rot. Unfertiges/stehendes ist Umriss, laufendes ist ausgefüllt. Signatur: der Kisten-„Plopp“ beim Zuklappen und das gestempelte Etikett. Every figure drawn, no emoji, no plain circles."
+  - id: L2
+    result: pass
+    evidence: "evidence/nearest-game.txt"
+    item: "References: Alchemy Factory (kompakte, lange Fabrikstrecken), Factorio (Ketten, Bänder, Optimierungslust), Satisfactory (Freude am Wachsen), Sandustry (gemütlicher Fabrik-Ton), Opus Magnum (Effizienz auf kleiner Fläche)."
+  - id: L3
+    result: pass
+    evidence: "evidence/box-inside.png"
+    item: "View: 2D · Camera: static von oben; Werkbank und jede Kiste passen ganz ins Fenster."
+  - id: F1
+    result: pass
+    evidence: "evidence/chain1.png"
+    item: "Werkbank als Hub mit Rohstoff-Quellen und Auftragszettel"
+  - id: F2
+    result: pass
+    evidence: "evidence/box-inside.png"
+    item: "Kiste anlegen, betreten, verlassen; Innenraum 8×8 mit Ein-/Ausgangs-Ports"
+  - id: F3
+    result: pass
+    evidence: "index.html:486"
+    item: "Maschinen und Bänder setzen per Klick/Ziehen, Aufheben mit voller Erstattung, Strg+Z"
+  - id: F4
+    result: pass
+    evidence: "evidence/chain1.png"
+    item: "Sichtbarer Fluss: Teile fahren auf Bändern, Stau bündelt sich, nichts geht verloren"
+  - id: F5
+    result: pass
+    evidence: "index.html:242"
+    item: "Kiste = Vorlage: Kopien auf der Werkbank sind Exemplare, Änderung gilt für alle"
+  - id: F6
+    result: fail
+    why: broken
+    evidence: "evidence/box-outside.png"
+    item: "Etikett mit Durchsatz/min und belegten Feldern; Bestmarke pro Auftrag"
+  - id: F7
+    result: pass
+    evidence: "evidence/figures.png"
+    item: "Kohle als Treibstoff-Zutat für den Ofen (ohne Kohle: Umriss, Pause, läuft weiter)"
+  - id: S1
+    result: pass
+    evidence: "evidence/chain1.png"
+    item: "Werkbank als Hub · in the slice"
+  - id: S2
+    result: pass
+    evidence: "evidence/box-inside.png"
+    item: "Kisten mit Innenraum (eine Ebene) · in the slice"
+  - id: S3
+    result: pass
+    evidence: "index.html:231"
+    item: "Vorlagen und Exemplare · in the slice"
+  - id: S4
+    result: pass
+    evidence: "evidence/box-inside.png"
+    item: "Treibstoff (Kohle) · in the slice"
+  - id: S5
+    result: pass
+    evidence: "evidence/box-inside.png"
+    item: "Aufträge an der Werkbank · in the slice"
+  - id: M1
+    result: pass
+    evidence: "evidence/chain1.png"
+    item: "Die Werkbank liegt da, links drei Rohstoff-Quellen (Erz, Kohle, Holz), rechts der Auftragszettel „5 Barren“."
+  - id: M2
+    result: pass
+    evidence: "evidence/chain1.png"
+    item: "Ein Klick auf die Erz-Quelle wirft ein Erz von Hand aus; der Spieler setzt einen Ofen, zieht ein Band von Erz und Kohle zum Ofen und vom Ofen zum Auftrag: die ersten Barren laufen sichtbar durch, der Zettel zählt hoch."
+  - id: M3
+    result: pass
+    evidence: "evidence/box-outside.png"
+    item: "Auftrag 2 („Zahnräder“) braucht mehr Platz, als die Werkbank hergibt: Der Spieler legt eine neue Kiste an, steigt hinein (8×8, Eingänge links, Ausgang rechts), baut Ofen → Presse, steigt aus – und auf der Werkbank steht ein kleiner Karton mit „2/min ✓“."
+  - id: M4
+    result: pass
+    evidence: "evidence/box-outside.png"
+    item: "Das ist der Hook."
+  - id: C1
+    result: pass
+    evidence: "index.html:355"
+    item: "Kein Verlieren."
+  - id: C2
+    result: pass
+    evidence: "index.html:99"
+    item: "Ab Minute 3–5 kommen Rezepte mit zwei Zutaten plus Kohle, und Maschinen arbeiten unterschiedlich schnell (Verhältnisse ausbalancieren)."
+  - id: C3
+    result: not_run
+    mark: not assessed
+    why: "Aufträge 5-8 mit größeren Mengen (16 Zahnräder, 20 Stäbe, 12 Kreisel) sollen Kopien nötig machen; ob eine Kiste wirklich nicht reicht, zeigt erst dein Spielen"
+    evidence: "index.html:117"
+    item: "Ab Auftrag 4–5 reicht eine Kiste nicht mehr: Kisten müssen kopiert und in andere Ketten eingesteckt werden, und das 8×8-Raster wird eng."
+  - id: C4
+    result: pass
+    evidence: "evidence/chain1.png"
+    item: "Fehler kosten nur Zeit: Bänder stauen sich sichtbar, Maschinen ohne Kohle stehen als Umriss, alles läuft nach dem Korrigieren weiter."
+  - id: C5
+    result: fail
+    why: missing
+    item: "Jeder Auftrag hat eine gestempelte Bestmarke (Durchsatz, Felder) zum Verbessern."
+measures:
+  - id: step-time
+    value: 3.900
+    unit: ms
+    by: browser
+    detail: "mean 0.065 ms, slowest 3.900 ms, 142 steps"

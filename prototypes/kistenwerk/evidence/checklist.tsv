@@ -1,0 +1,24 @@
+L1	pass	evidence/box-outside.png	Packpapier-Werkbank auf Holztisch, Pappmaschinen mit Wellpappe und Klebeband, Stempel-Ressourcen mit eigener Form, kein Rot, stehende Maschine als Umriss (evidence/figures.png)
+L2	pass	evidence/nearest-game.txt	Referenzen nur als Werte genutzt; eigener Look, nächstes Spiel benannt
+L3	pass	evidence/box-inside.png	2D von oben, statisch; Werkbank 11x7 und Kiste 8x8 passen ganz ins Fenster
+F1	pass	evidence/chain1.png	Werkbank mit 4 Quellen (Erz, Kohle, Erz, Holz) und Auftragskorb + Auftragszettel rechts
+F2	pass	evidence/box-inside.png	Kiste angelegt, betreten (Breadcrumb, Zurück-Knopf), 8x8 mit 3 Eingängen links und Ausgang rechts; Verlassen in box-outside.png
+F3	pass	index.html:486	Klick setzt, Ziehen legt Band (beltDragTo), Rechtsklick hebt auf (kostenlos, es gibt keine Kosten), Strg+Z (function undo)
+F4	pass	evidence/chain1.png	Teile fahren sichtbar, Kohle-Band staut sich und bündelt; Teile entfernter Kisten-Stücke gehen in den Eingangspuffer (dumpEnt)
+F5	pass	index.html:242	Kopien über Regal/C sind Exemplare einer Vorlage; jede Änderung im Innenraum läuft durch syncTpl auf alle Exemplare (Kopie nicht im Shot gezeigt)
+F6	broken	evidence/box-outside.png	Etikett mit ✓ und Produkt; Durchsatz/min und Felder stehen im Regal und in der Info, nicht als Zahl auf dem Karton; eine Bestmarke pro Auftrag fehlt
+F7	pass	evidence/figures.png	Ofen braucht Kohle; ohne Kohle Umriss + blinkendes Kohle-Symbol, läuft bei Nachschub weiter (status nofuel)
+S1	pass	evidence/chain1.png	Werkbank als Hub
+S2	pass	evidence/box-inside.png	Kisten mit Innenraum, eine Ebene; Kiste in Kiste wird abgelehnt (canPlace)
+S3	pass	index.html:231	Vorlagen und Exemplare
+S4	pass	evidence/box-inside.png	Kohle als Treibstoff im Ofen innen und außen
+S5	pass	evidence/box-inside.png	8 Aufträge mit Freischaltungen; Auftrag 3/8 erreicht im Lauf
+M1	pass	evidence/chain1.png	Quellen links, Korb rechts, erster Auftrag 5 Barren
+M2	pass	evidence/chain1.png	Klick auf Quelle wirft Teil aus (handEmit); Ofen + Bänder, Barren laufen durch, Zettel zählt (Auftrag 1 erledigt)
+M3	pass	evidence/box-outside.png	Presse nur in Kisten; Kiste angelegt, innen Ofen->Presse, draußen ein Karton mit ✓, Regal zeigt 12.0/min
+M4	pass	evidence/box-outside.png	Der Karton liefert Zahnräder in den Korb (3/4 im Shot)
+C1	pass	index.html:355	Kein Verlieren: keine Niederlage im Code, Ende nur durch Werkstatt fertig
+C2	pass	index.html:99	Montage mit zwei Zutaten, Ofen mit Kohle; Zeiten 2.0/1.5/2.0/1.5/3.0 s, 2 Öfen pro Presse
+C3	not_assessed	index.html:117	Aufträge 5-8 mit größeren Mengen (16 Zahnräder, 20 Stäbe, 12 Kreisel) sollen Kopien nötig machen; ob eine Kiste wirklich nicht reicht, zeigt erst dein Spielen
+C4	pass	evidence/chain1.png	Stau sichtbar auf Bändern, Umriss ohne Kohle, nichts geht verloren, Korb nimmt alles an
+C5	missing	-	Gestempelte Bestmarke pro Auftrag nicht gebaut; nur Tempo live und Bestrate je Vorlage im Regal

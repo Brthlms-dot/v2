@@ -1,0 +1,83 @@
+time	2026-12-18 22:22:07
+keep	lines	0	pinned	0
+checklist	L1	unlisted	-	Look: „Pappe & Stempel“: alles sieht aus wie am Küchentisch aus Pappe, Klebeband und Stempelkissen gebastelt. Werkbank = Holztisch mit warmem Licht von oben links; Kisten = Pappkartons mit Klebestreifen und Etikett, innen die Kartoninnenseite mit aufgezeichnetem Bleistift-Raster. Palette: Grundwelt Packpapier-Braun, Creme, Holz (neutral); Ressourcen tragen Stempelfarbe *und* eigene Form (Erz = blaues Quadrat, Kohle = schwarzes Dreieck, Holz = grüner Kreis-Stempel mit Jahresring, Barren/Bretter/Zahnräder als eigene Stempelformen); Status: grünes „✓“, gelbes „~“, kein Rot. Unfertiges/stehendes ist Umriss, laufendes ist ausgefüllt. Signatur: der Kisten-„Plopp“ beim Zuklappen und das gestempelte Etikett. Every figure drawn, no emoji, no plain circles.	
+checklist	L2	unlisted	-	References: Alchemy Factory (kompakte, lange Fabrikstrecken), Factorio (Ketten, Bänder, Optimierungslust), Satisfactory (Freude am Wachsen), Sandustry (gemütlicher Fabrik-Ton), Opus Magnum (Effizienz auf kleiner Fläche).	
+checklist	L3	unlisted	-	View: 2D · Camera: static von oben; Werkbank und jede Kiste passen ganz ins Fenster.	
+checklist	F1	unlisted	-	Werkbank als Hub mit Rohstoff-Quellen und Auftragszettel	
+checklist	F2	unlisted	-	Kiste anlegen, betreten, verlassen; Innenraum 8×8 mit Ein-/Ausgangs-Ports	
+checklist	F3	unlisted	-	Maschinen und Bänder setzen per Klick/Ziehen, Aufheben mit voller Erstattung, Strg+Z	
+checklist	F4	unlisted	-	Sichtbarer Fluss: Teile fahren auf Bändern, Stau bündelt sich, nichts geht verloren	
+checklist	F5	unlisted	-	Kiste = Vorlage: Kopien auf der Werkbank sind Exemplare, Änderung gilt für alle	
+checklist	F6	unlisted	-	Etikett mit Durchsatz/min und belegten Feldern; Bestmarke pro Auftrag	
+checklist	F7	unlisted	-	Kohle als Treibstoff-Zutat für den Ofen (ohne Kohle: Umriss, Pause, läuft weiter)	
+checklist	S1	unlisted	-	Werkbank als Hub · in the slice	
+checklist	S2	unlisted	-	Kisten mit Innenraum (eine Ebene) · in the slice	
+checklist	S3	unlisted	-	Vorlagen und Exemplare · in the slice	
+checklist	S4	unlisted	-	Treibstoff (Kohle) · in the slice	
+checklist	S5	unlisted	-	Aufträge an der Werkbank · in the slice	
+checklist	M1	unlisted	-	Die Werkbank liegt da, links drei Rohstoff-Quellen (Erz, Kohle, Holz), rechts der Auftragszettel „5 Barren“.	
+checklist	M2	unlisted	-	Ein Klick auf die Erz-Quelle wirft ein Erz von Hand aus; der Spieler setzt einen Ofen, zieht ein Band von Erz und Kohle zum Ofen und vom Ofen zum Auftrag: die ersten Barren laufen sichtbar durch, der Zettel zählt hoch.	
+checklist	M3	unlisted	-	Auftrag 2 („Zahnräder“) braucht mehr Platz, als die Werkbank hergibt: Der Spieler legt eine neue Kiste an, steigt hinein (8×8, Eingänge links, Ausgang rechts), baut Ofen → Presse, steigt aus – und auf der Werkbank steht ein kleiner Karton mit „2/min ✓“.	
+checklist	M4	unlisted	-	Das ist der Hook.	
+checklist	C1	unlisted	-	Kein Verlieren.	
+checklist	C2	unlisted	-	Ab Minute 3–5 kommen Rezepte mit zwei Zutaten plus Kohle, und Maschinen arbeiten unterschiedlich schnell (Verhältnisse ausbalancieren).	
+checklist	C3	unlisted	-	Ab Auftrag 4–5 reicht eine Kiste nicht mehr: Kisten müssen kopiert und in andere Ketten eingesteckt werden, und das 8×8-Raster wird eng.	
+checklist	C4	unlisted	-	Fehler kosten nur Zeit: Bänder stauen sich sichtbar, Maschinen ohne Kohle stehen als Umriss, alles läuft nach dem Korrigieren weiter.	
+checklist	C5	unlisted	-	Jeder Auftrag hat eine gestempelte Bestmarke (Durchsatz, Felder) zum Verbessern.	
+browser	HeadlessChrome/158.0.0.0
+scene	play	0	title
+scene	play	1	play
+digits	log	18px "Trebuchet MS", Verdana, sans-serif	tabular	0
+digits	log	bold 16px "Trebuchet MS", Verdana, sans-serif	tabular	0
+digits	log	bold 30px "Trebuchet MS", Verdana, sans-serif	tabular	0
+digits	log	16px "Trebuchet MS", Verdana, sans-serif	tabular	0
+digits	log	15px "Trebuchet MS", Verdana, sans-serif	tabular	0
+digits	log	bold 14px "Trebuchet MS", Verdana, sans-serif	tabular	0
+digits	log	12px "Trebuchet MS", Verdana, sans-serif	tabular	0
+measure	step-time	play	0.065	3.900	142
+lane	play	stop	2.4	179
+uncaught	play	0
+text	play	canvas	808,110,886,123	24.0	4.47	inside	AUFTRAG
+text	play	canvas	1182,110,1212,123	24.0	4.47	inside	1 / 8
+text	play	canvas	900,149,1046,171	42.0	11.26	inside	5 × Barren
+text	play	canvas	900,185,1009,203	25.5	9.95	inside	geliefert: 0 / 5
+text	play	canvas	900,212,1017,228	24.0	9.95	inside	Tempo: 0.0 / min
+text	play	canvas	809,283,1084,297	19.5	9.95	inside	Belohnung: Kisten und Presse freigeschaltet
+text	play	canvas	795,348,914,361	24.0	3.60	inside	KISTEN-REGAL
+text	play	canvas	795,391,934,406	22.5	4.41	inside	Kommt mit Auftrag 1.
+text	play	canvas	792,561,1031,575	19.5	10.20	inside	Ofen: 1 Erz + Kohle → 1 Barren (2 s)
+text	play	canvas	791,587,878,599	19.5	9.01	inside	wartet auf Erz
+text	play	canvas	51,560,59,572	24.0	3.72	inside	1
+text	play	canvas	84,660,125,674	24.0	11.26	inside	Band
+text	play	canvas	186,552,195,564	24.0	3.72	inside	2
+text	play	canvas	221,652,259,666	24.0	11.26	inside	Ofen
+text	play	canvas	262,676,271,685	18.0	4.47	inside	R
+text	play	canvas	322,560,331,573	24.0	2.97	inside	3
+text	play	canvas	356,661,396,677	24.0	3.43	inside	Säge
+text	play	canvas	343,684,409,696	18.0	3.43	inside	ab Auftrag 3
+text	play	canvas	458,560,467,572	24.0	2.97	inside	4
+text	play	canvas	485,661,539,674	24.0	3.43	inside	Presse
+text	play	canvas	479,684,545,696	18.0	3.43	inside	ab Auftrag 2
+text	play	canvas	594,560,603,573	24.0	2.97	inside	5
+text	play	canvas	610,660,688,674	24.0	3.43	inside	Drehbank
+text	play	canvas	615,684,681,696	18.0	3.43	inside	ab Auftrag 4
+text	play	canvas	730,560,739,573	24.0	2.97	inside	6
+text	play	canvas	750,661,818,677	24.0	3.43	inside	Montage
+text	play	canvas	751,684,817,696	18.0	3.43	inside	ab Auftrag 6
+text	play	canvas	866,560,875,572	24.0	2.97	inside	7
+text	play	canvas	886,660,954,674	24.0	3.43	inside	Verteiler
+text	play	canvas	887,684,953,696	18.0	3.43	inside	ab Auftrag 5
+text	play	canvas	1036,595,1046,605	25.5	5.94	inside	+
+text	play	canvas	1002,560,1011,573	24.0	2.97	inside	8
+text	play	canvas	1013,660,1099,674	24.0	3.43	inside	Neue Kiste
+text	play	canvas	1023,684,1089,696	18.0	3.43	inside	ab Auftrag 2
+text	play	canvas	1137,560,1148,572	24.0	3.72	inside	X
+text	play	canvas	1166,660,1218,674	24.0	11.26	inside	Abriss
+text	play	canvas	42,15,242,41	42.0	3.86	inside	KISTENWERK
+text	play	canvas	271,24,767,40	24.0	4.76	inside	Band (Taste 1): ziehe vom Erz-Sack zum Ofen. Kohle braucht e
+text	play	canvas	1154,26,1259,37	19.5	3.96	inside	P: Pause  M: Ton
+screen	play	drawn
+shot	play	prototypes/kistenwerk/evidence/play.png
+responds	changed	4
+overlap	play	Ofen: 1 Erz + Kohle → 1 Barren (2 s)	7
+overlap	play	Ofen: 1 Erz + Kohle → 1 Barren (2 s)	8
