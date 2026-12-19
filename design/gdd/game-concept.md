@@ -82,6 +82,21 @@ Jedes Lied ist eine eigene, ruhige Melodie (Original-Kompositionen, keine bekann
 
 ---
 
+## Regale: mehrere Ebenen (Niklas' Idee, 2026-12-19)
+
+Die Werkbank wird nicht breiter, sondern höher (Säule *Klein bleibt klein*).
+
+- **Regal:** Ein Bauteil, das man auf die Matte stellt. Es belegt unten wenige Felder und hat oben ein eigenes kleines Raster, auf dem man weiterbaut. Regale lassen sich übereinander stapeln.
+- **Vertikales Fördern ist fester Teil der Mechanik** (Niklas: „Vertikal sollte man dann auch etwas fördern können“):
+  - *Aufzug* bringt Teile eine Ebene nach oben (langsamer als ein Band, braucht ein Feld unten und oben).
+  - *Rutsche* lässt Teile eine Ebene nach unten fallen (schnell, nur abwärts).
+  - Ob es später ein Senkrechtband für mehrere Ebenen gibt, ist offen.
+- **Kamera:** Baut man unten, werden die Ebenen darüber halb durchsichtig.
+- **Abgrenzung zu Kisten:** Kisten packen eine fertige Kette zu einer neuen Maschine zusammen; Regale geben mehr Platz zum Bauen.
+- **Zeitpunkt:** noch offen, Vorschlag ab Kapitel 2 als Freischaltung (Kapitel 1 bleibt bei einer Ebene).
+
+---
+
 ## Player Experience Analysis (MDA Framework)
 
 ### Target Aesthetics (What the player FEELS)
