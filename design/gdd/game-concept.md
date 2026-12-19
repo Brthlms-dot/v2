@@ -82,6 +82,19 @@ Jedes Lied ist eine eigene, ruhige Melodie (Original-Kompositionen, keine bekann
 
 ---
 
+## Bauen kostet Material (Niklas' Idee, 2026-12-19)
+
+Am Anfang baut man kleine Fabriken, um die Grundrohstoffe zu bekommen, mit denen man weitere Sachen baut.
+
+- **Startausstattung (gratis):** ein paar Bänder, ein Ofen, eine Säge in der Bauteil-Schublade.
+- **Maschinen, Aufzug, Rutsche und Regale kosten Material** aus dem Lager, das die eigenen Ketten füllen (z. B. Ofen = Ziegel + Eisenbarren, Säge = Bretter + Stahl, Aufzug = Holz + Messing; Werte folgen im Balancing).
+- **Bänder kosten wenig Holz** (Niklas: „Sie sollen holz kosten aber nicht viel das man nur am Anfang nicht ausprobieren kann“). Nur in den ersten Minuten ist Holz knapp; sobald die erste Holzkette läuft, spielt der Preis kaum noch eine Rolle.
+- **Eine Kisten-Kopie kostet, was in ihr verbaut ist.** Kleine, gute Kisten sind billiger zu kopieren (Säule *Effizienz, die man sieht*).
+- **Abreißen gibt alles zurück, Rückgängig ist kostenlos** (Säule *Fehler sind sichtbar, nie bestrafend*).
+- **Lager:** eine der Schrank-Schubladen zeigt die Bestände.
+
+---
+
 ## Regale: mehrere Ebenen (Niklas' Idee, 2026-12-19)
 
 Die Werkbank wird nicht breiter, sondern höher (Säule *Klein bleibt klein*).
@@ -319,6 +332,7 @@ Die Herausforderung ist die bessere Kiste, gemessen an genau zwei Kennzahlen: Du
 6. Spieluhr mit 4 Bauteil-Plätzen (Gehäuse, Walze, Tonkamm, Kurbel); jedes eingesetzte Bauteil schaltet eine Stimme der Melodie zu
 7. Eine Verschachtelungsebene; Speichern und Laden
 8. Regale mit einer zweiten Bauebene auf der Werkbank, Aufzug nach oben und Rutsche nach unten
+9. Bauen kostet Material aus dem Lager (Bänder wenig Holz, Maschinen und Kisten-Kopien mehr); Abreißen erstattet alles
 
 **Explicitly NOT in MVP** (defer to later):
 - Mehr als eine Verschachtelungsebene
