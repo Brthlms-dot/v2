@@ -88,7 +88,7 @@ Jedes Lied ist eine eigene, ruhige Melodie (Original-Kompositionen, keine bekann
 
 | Aesthetic | Priority | How We Deliver It |
 | ---- | ---- | ---- |
-| **Sensation** (sensory pleasure) | 3 | Bastel-Look „Pappe & Stempel“, Kisten-„Plopp“, laufende Bänder und vor allem die Melodie, die mit jedem Bauteil wächst |
+| **Sensation** (sensory pleasure) | 3 | Werkstatt-Look mit Holz, Messing und warmem Licht, Kisten-„Plopp“, laufende Bänder und vor allem die Melodie, die mit jedem Bauteil wächst |
 | **Fantasy** (make-believe, role-playing) | 5 | Spieluhrmacher an der eigenen Werkbank |
 | **Narrative** (drama, story arc) | N/A | Leichter Rahmen: drei Spieluhren als Kapitel, jede mit eigenem Lied |
 | **Challenge** (obstacle course, mastery) | 1 | Kisten effizienter machen: mehr Durchsatz auf weniger Feldern |
@@ -196,16 +196,20 @@ Die Herausforderung ist die bessere Kiste, gemessen an genau zwei Kennzahlen: Du
 
 ## Visual Identity Anchor
 
-**Richtung: Pappe & Stempel**
+**Richtung: Die alte Werkstatt (3D, Kamera schräg von oben)**
 
-**Visuelle Regel:** Alles muss so aussehen, als könnte man es aus Pappe, Klebeband und einem Stempelkissen am Küchentisch basteln.
+*Geändert am 2026-12-19:* „Pappe & Stempel“ fand Niklas zu kindlich, die „Technische Blaupause“ gefiel ihm auch nicht. Gewählt: 3D mit Blick schräg von oben auf eine alte, abgenutzte Holzwerkbank, in der Stimmung gemütlicher Werkstattspiele, aber mit eigenem Look. Vorlage ist Niklas' Referenzfoto: helles, verkratztes Holz, Schublade vorne, grauer Schubladenschrank rechts, Werkzeugleiste hinten, Holzboden, Fenster. Modell: `assets/models/werkbank/SM_Werkbank.glb`.
+
+**Visuelle Regel:** Alles sieht aus wie echtes, benutztes Werkzeug auf einer echten Werkbank: Holz, Messing, Eisen, Filz, warmes Licht.
 
 **Unterstützende Prinzipien:**
-1. *Die Kiste ist ein Karton.* Betritt man sie, sieht man die Innenseite mit aufgezeichnetem Raster; außen trägt sie ein Etikett mit gestempelten Werten. *Test:* Braucht eine Information ein zusätzliches HUD-Element, oder passt sie auf das Etikett? Aufs Etikett.
-2. *Unfertiges ist Umriss, Fertiges ist ausgefüllt* (aus der Richtung „Zeichentisch“ übernommen). *Test:* Wie zeigen wir, dass eine Maschine nicht läuft? Als Umriss, nicht mit Warnfarbe.
-3. *Flache, leicht unregelmäßige Formen in 2D von oben.* *Test:* 3D-Modell oder ausgeschnittene Form? Ausgeschnittene Form.
+1. *Die grüne Arbeitsmatte ist das Spielfeld.* Sie trägt das 11 × 7-Raster (12 cm pro Feld), alles Gebaute steht darauf. *Test:* Steht etwas außerhalb der Matte? Dann ist es Deko oder Menü, kein Bauteil.
+2. *Die Schubladen sind die Menüs* (Niklas' Idee, Verteilung am 2026-12-19 bestätigt). Kein schwebendes Menü über der Werkbank: Eine Schublade gleitet auf, die Kamera schwenkt kurz darauf, der Inhalt erscheint davor.
+   - Große Schublade vorne: **Bauteile** (Bänder, Maschinen, Verteiler; in die Schnellleiste ziehen).
+   - Schrank rechts, von oben nach unten: **Verbesserungen** (Marken ausgeben), **Deine Kisten**, **Lager** (Bestände), **Spieluhr-Pläne** (die Holzschublade: nächstes Ziel, fehlende Teile), **Einstellungen und Speichern**.
+3. *Stehendes ist sichtbar, nie bestrafend:* Eine Maschine ohne Arbeit steht still und dunkel, eine laufende dampft, glüht oder dreht sich. *Test:* Wie zeigen wir, dass eine Maschine nicht läuft? Sie bewegt sich nicht, kein Warnsignal.
 
-**Farbphilosophie:** Die Grundwelt ist neutral (Packpapier-Braun, Creme, Holz). Kräftige Farbe tragen nur Ressourcen und Status. Jede Ressource hat eine Stempelfarbe **und** eine eigene Form, damit sie auch ohne Farbsehen unterscheidbar ist. Status: grünes „✓“, gelbes „~“. Kein Rot. Verschachtelungstiefe über hellere bis dunklere Kartontöne.
+**Farbphilosophie:** Die Grundwelt ist warm und gedämpft (helles Eichenholz, graues Metall, grüner Filz). Kräftige Farbe tragen nur Rohstoffe, Glut und Status. Jede Ressource hat eine eigene Farbe **und** Form, damit sie auch ohne Farbsehen unterscheidbar ist. Status: grünes „✓“, gelbes „~“. Kein Rot. Abnutzung und Kratzer kommen über Texturen.
 
 ---
 
@@ -241,10 +245,10 @@ Die Herausforderung ist die bessere Kiste, gemessen an genau zwei Kennzahlen: Du
 
 | Consideration | Assessment |
 | ---- | ---- |
-| **Recommended Engine** | Noch offen, keine Vorliebe. Wird mit `/setup-engine` gewählt. Kriterien laut Technical Director: fester Simulationstick getrennt vom Rendering, headless testbare Logik, gutes UI-System, Windows/Steam-Export, Lernmaterial für 2D-Raster-Spiele |
+| **Recommended Engine** | Unreal Engine 5.9, C++ (Blueprints zum Feinjustieren), gewählt am 2026-12-19 mit `/setup-engine`. Kriterien laut Technical Director: fester Simulationstick getrennt vom Rendering, headless testbare Logik, gutes UI-System, Windows/Steam-Export, Lernmaterial für 2D-Raster-Spiele |
 | **Key Technical Challenges** | Band- und Stau-Simulation (deterministisch, ohne Verlust); Vorlagen/Exemplare inkl. Änderungen bei laufendem Betrieb; Verschachtelung und Zyklenverbot; Undo als Befehlssystem; versioniertes Speicherformat |
-| **Art Style** | 2D von oben, flache Vektorformen („Pappe & Stempel“) |
-| **Art Pipeline Complexity** | Low (eigene einfache 2D-Formen plus eine Pappe-Textur) |
+| **Art Style** | 3D, Kamera schräg von oben auf eine alte Holzwerkbank („Die alte Werkstatt“) |
+| **Art Pipeline Complexity** | Medium (einfache 3D-Modelle aus Sculta, dazu Holz-, Metall- und Filztexturen in Unreal) |
 | **Audio Needs** | Moderate: die Spieluhr-Melodie ist Belohnung und Fortschrittsanzeige (Stimmen werden je Bauteil zugeschaltet); dazu sanftes Klicken und Plopp |
 | **Networking** | None |
 | **Content Volume** | MVP (Kapitel 1): 5 Rohstoffe, ~7 Maschinen, ~14 Rezepte, 1 Spieluhr mit 4 Bauteil-Plätzen und 1 Lied. Volle Vision: 3 Kapitel, 8 Rohstoffe, ~13 Maschinen, ~30 Rezepte, 3 Lieder |
