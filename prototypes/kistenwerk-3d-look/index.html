@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION: 3D look test for Kistenwerk (camera from above at an angle) -->
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kistenwerk – 3D-Look</title>
+<style>
+html,body{margin:0;height:100%;background:#1b120c;overflow:hidden;font-family:"Trebuchet MS",Verdana,sans-serif}
+#hud{position:fixed;left:16px;top:14px;color:#f3e3c4;text-shadow:0 1px 3px #000}
+#hud h1{margin:0;font-size:22px;letter-spacing:1px}#hud p{margin:4px 0 0;font-size:14px;opacity:.85}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head><body>
+<div id="hud"><h1>KISTENWERK · 3D-Look</h1><p>Linke Maustaste ziehen: drehen · Mausrad: zoomen · nur eine Stimmungsprobe, noch nicht spielbar</p></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from './vendor/OrbitControls.js';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#2a1c13');
+scene.fog = new THREE.Fog('#2a1c13', 22, 42);
+const camera = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(0.8, 10.5, 9.2);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0.4, 0, 0.2); controls.enableDamping = true;
+controls.minPolarAngle = 0.35; controls.maxPolarAngle = 1.15; controls.minDistance = 8; controls.maxDistance = 26;
+controls.update();
+
+// light: warm lamp from upper left, cool fill, a little bounce
+scene.add(new THREE.HemisphereLight('#ffe2b8', '#3a2414', 0.9));
+const sun = new THREE.DirectionalLight('#ffd7a0', 2.4);
+sun.position.set(-7, 12, 5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 8, bottom: -8, near: 1, far: 40 }); sun.shadow.bias = -0.0005; sun.shadow.radius = 4;
+scene.add(sun);
+const fill = new THREE.DirectionalLight('#9fc4ff', 0.35); fill.position.set(8, 6, -6); scene.add(fill);
+
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.75, metalness: 0, ...o });
+const M = {
+  bench: mat('#9a6a40'), benchDark: mat('#6e4a2c'), mat: mat('#3f5a4a', { roughness: 0.95 }),
+  rubber: mat('#2b2724', { roughness: 0.9 }), steel: mat('#9aa3ab', { metalness: 0.8, roughness: 0.35 }),
+  brass: mat('#d4a24c', { metalness: 0.9, roughness: 0.3 }), copper: mat('#c46a3c', { metalness: 0.4, roughness: 0.6 }),
+  coal: mat('#2a2a2e', { roughness: 0.6 }), brick: mat('#8c4a32'), iron: mat('#5f5853', { metalness: 0.5, roughness: 0.5 }),
+  crate: mat('#c89a5e'), crateDark: mat('#9b7040'), paper: mat('#efe2c4'), walnut: mat('#5a3620'),
+  velvet: mat('#2f5d5a', { roughness: 1 }), glow: new THREE.MeshStandardMaterial({ color: '#ffb44a', emissive: '#ff8a1c', emissiveIntensity: 2.2 }),
+};
+const box = (w, h, d, m, x = 0, y = 0, z = 0, parent = scene) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; parent.add(o); return o; };
+const cyl = (rt, rb, h, m, seg = 20, parent = scene) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m); o.castShadow = o.receiveShadow = true; parent.add(o); return o; };
+
+// ---- the workbench: planks, apron, legs; a green cutting mat with the 11 x 7 grid ----
+const GW = 11, GH = 7, CS = 1;
+const top = new THREE.Group(); scene.add(top);
+for (let i = 0; i < 8; i++) { const p = box(GW + 3, 0.5, 1.2, i % 2 ? M.bench : mat('#a37349'), 0, -0.25, -4.2 + i * 1.2, top); p.position.y -= (i % 3) * 0.008; }
+box(GW + 3.2, 0.5, 0.3, M.benchDark, 0, -0.65, 5.05); box(GW + 3.2, 0.5, 0.3, M.benchDark, 0, -0.65, -4.85);
+for (const [x, z] of [[-6.6, 4.6], [6.6, 4.6], [-6.6, -4.4], [6.6, -4.4]]) box(0.6, 6, 0.6, M.benchDark, x, -3.5, z);
+const matTop = box(GW + 0.4, 0.04, GH + 0.4, M.mat, 0, 0.02, 0);
+const grid = new THREE.GridHelper(GW, GW, '#9bc2a8', '#9bc2a8'); grid.scale.z = GH / GW; grid.position.y = 0.045;
+grid.material.opacity = 0.25; grid.material.transparent = true; scene.add(grid);
+// floor + back wall with a tool rack, so the bench sits in a room
+const floor = box(60, 0.2, 60, mat('#3a2a1e'), 0, -6.6, 0); floor.receiveShadow = true;
+const wall = box(40, 18, 0.4, mat('#4a3423'), 0, 2, -9); 
+for (let i = 0; i < 6; i++) { const t = box(0.12, 1.6 + (i % 3) * 0.4, 0.12, i % 2 ? M.steel : M.walnut, -4 + i * 1.6, 3.2, -8.7); }
+box(11, 0.15, 0.6, M.benchDark, 0, 2.2, -8.6);
+
+// grid helpers: cell (cx, cy) -> world
+const W = (cx, cy) => new THREE.Vector3(-GW / 2 + 0.5 + cx, 0.05, -GH / 2 + 0.5 + cy);
+
+// ---- pieces ----
+function source(cx, cy, oreMat, ore) { // a small wooden bin heaped with raw material
+  const g = new THREE.Group(); g.position.copy(W(cx, cy)); scene.add(g);
+  box(0.82, 0.32, 0.82, M.crateDark, 0, 0.16, 0, g);
+  for (let i = 0; i < 4; i++) box(0.84, 0.05, 0.06, M.crate, 0, 0.08 + i * 0.07, 0.41, g);
+  for (let i = 0; i < 7; i++) { const o = ore(); o.position.set((i % 3 - 1) * 0.22, 0.36 + (i > 4 ? 0.1 : 0), (Math.floor(i / 3) - 1) * 0.2); g.add(o); }
+  return g;
+}
+const oreGeo = new THREE.IcosahedronGeometry(0.13, 0), coalGeo = new THREE.DodecahedronGeometry(0.12, 0), ingotGeo = new THREE.BoxGeometry(0.34, 0.12, 0.18);
+const mk = (geo, m) => () => { const o = new THREE.Mesh(geo, m); o.castShadow = true; o.rotation.set(Math.random() * 3, Math.random() * 3, 0); return o; };
+const copperOre = mk(oreGeo, M.copper), coalLump = mk(coalGeo, M.coal), zincOre = mk(oreGeo, mat('#9fb2b8', { metalness: 0.4 }));
+const brassIngot = () => { const o = new THREE.Mesh(ingotGeo, M.brass); o.castShadow = true; return o; };
+
+function belt(cells) { // a run of rubber belt in brass-capped frames; returns the item path
+  const pts = cells.map(([x, y]) => W(x, y));
+  for (let i = 0; i < cells.length; i++) {
+    const a = pts[i], b = pts[Math.min(i + 1, pts.length - 1)], prev = pts[Math.max(i - 1, 0)];
+    const dir = (i < pts.length - 1 ? b.clone().sub(a) : a.clone().sub(prev)).normalize();
+    const g = new THREE.Group(); g.position.copy(a); g.rotation.y = Math.atan2(-dir.z, dir.x); scene.add(g);
+    box(1.0, 0.1, 0.7, M.iron, 0, 0.06, 0, g);
+    const band = box(1.0, 0.04, 0.56, M.rubber, 0, 0.13, 0, g);
+    box(1.0, 0.08, 0.06, M.brass, 0, 0.14, 0.33, g); box(1.0, 0.08, 0.06, M.brass, 0, 0.14, -0.33, g);
+    for (let k = 0; k < 4; k++) { const r = box(0.03, 0.012, 0.5, mat('#45403b'), -0.375 + k * 0.25, 0.155, 0, g); r.userData.slide = true; beltRibs.push({ r, x0: -0.375 + k * 0.25 }); }
+  }
+  return pts.map(p => p.clone().setY(0.25));
+}
+const beltRibs = [];
+
+function furnace(cx, cy) { // brick body, iron hood, glowing mouth, chimney with smoke
+  const g = new THREE.Group(); g.position.copy(W(cx, cy)); scene.add(g);
+  box(0.9, 0.62, 0.9, M.brick, 0, 0.31, 0, g);
+  for (let r = 0; r < 4; r++) box(0.92, 0.015, 0.92, mat('#c9a98a'), 0, 0.1 + r * 0.15, 0, g);
+  box(0.96, 0.12, 0.96, M.iron, 0, 0.68, 0, g);
+  const ch = cyl(0.12, 0.14, 0.7, M.iron, 12, g); ch.position.set(-0.22, 1.05, -0.22);
+  const mouth = box(0.04, 0.26, 0.4, M.glow, 0.46, 0.26, 0, g);
+  const light = new THREE.PointLight('#ff9a3c', 3, 3.5, 2); light.position.set(0.8, 0.4, 0); g.add(light);
+  return { g, light, mouth, chimney: new THREE.Vector3().copy(g.position).add(new THREE.Vector3(-0.22, 1.45, -0.22)) };
+}
+function crate(cx, cy, label) { // a Kiste: a wooden crate with a paper label; boxes are the game's big idea
+  const g = new THREE.Group(); g.position.copy(W(cx, cy)); scene.add(g);
+  const body = new THREE.Group(); g.add(body);
+  box(0.86, 0.66, 0.86, M.crate, 0, 0.33, 0, body);
+  for (const y of [0.08, 0.58]) for (const z of [-0.435, 0.435]) box(0.9, 0.08, 0.04, M.crateDark, 0, y, z, body);
+  for (const x of [-0.435, 0.435]) for (const y of [0.08, 0.58]) box(0.04, 0.08, 0.9, M.crateDark, x, y, 0, body);
+  box(0.9, 0.06, 0.9, M.crateDark, 0, 0.69, 0, body);
+  box(0.44, 0.005, 0.3, M.paper, 0, 0.725, 0.12, body);
+  const lab = labelSprite(label); lab.position.set(0, 0.73, 0.12); lab.rotation.x = -Math.PI / 2; body.add(lab);
+  return { g, body };
+}
+function labelSprite(t) {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 88; const x = c.getContext('2d');
+  x.fillStyle = '#efe2c4'; x.fillRect(0, 0, 128, 88); x.fillStyle = '#3a2414'; x.font = 'bold 60px Georgia'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 64, 48);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.28), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }));
+}
+function musicBox(cx, cy) { // the goal on the bench: a walnut music box, lid open, brass cylinder and comb, empty slots
+  const g = new THREE.Group(); g.position.copy(W(cx, cy)); g.position.x += 0.5; g.position.z += 0.5; scene.add(g);
+  box(1.9, 0.62, 1.5, M.walnut, 0, 0.31, 0, g);
+  box(1.96, 0.06, 1.56, M.brass, 0, 0.03, 0, g);
+  box(1.7, 0.02, 1.3, M.velvet, 0, 0.63, 0, g);
+  const lid = new THREE.Group(); lid.position.set(0, 0.62, -0.75); g.add(lid);
+  box(1.9, 0.1, 1.5, M.walnut, 0, 0.05, 0.75, lid); box(1.6, 0.01, 1.2, M.velvet, 0, -0.005, 0.75, lid);
+  lid.rotation.x = -1.95;
+  const drum = cyl(0.14, 0.14, 0.9, M.brass, 24, g); drum.rotation.z = Math.PI / 2; drum.position.set(-0.15, 0.82, -0.25);
+  for (let i = 0; i < 26; i++) { const p = cyl(0.015, 0.015, 0.04, M.steel, 6, drum); const a = Math.random() * Math.PI * 2; p.position.set(Math.cos(a) * 0.145, -0.42 + i * 0.033, Math.sin(a) * 0.145); p.rotation.z = Math.PI / 2; p.rotation.y = a; }
+  for (let i = 0; i < 14; i++) box(0.04, 0.02, 0.28 + i * 0.012, M.steel, -0.55 + i * 0.065, 0.72, 0.02 + i * 0.006, g);
+  box(0.95, 0.06, 0.12, M.brass, -0.15, 0.72, -0.08, g);
+  // component slots on the velvet: filled (glowing brass) and empty (dark outline)
+  const slots = [];
+  for (let i = 0; i < 4; i++) { const s = box(0.3, 0.03, 0.3, i < 1 ? M.brass : mat('#1d3a38'), -0.6 + i * 0.4, 0.65, 0.45, g); slots.push(s); }
+  // crank on the side
+  const crank = new THREE.Group(); crank.position.set(0.98, 0.35, 0); g.add(crank);
+  const ax = cyl(0.03, 0.03, 0.15, M.brass, 8, crank); ax.rotation.z = Math.PI / 2; ax.position.x = 0.07;
+  box(0.03, 0.3, 0.05, M.brass, 0.15, 0.13, 0, crank); const kn = cyl(0.05, 0.05, 0.12, M.walnut, 10, crank); kn.rotation.z = Math.PI / 2; kn.position.set(0.22, 0.26, 0);
+  return { g, drum, crank };
+}
+
+// layout: copper + coal -> furnace -> crate A (Messing-Kiste) -> belt -> music box
+source(0, 1, M.copper, copperOre); source(0, 3, M.coal, coalLump); source(0, 5, null, zincOre);
+const fur = furnace(3, 2);
+const crA = crate(6, 2, 'A'), crB = crate(6, 4, 'B');
+const mb = musicBox(8, 2);
+const paths = [
+  { pts: belt([[1, 1], [2, 1], [3, 1]]).concat([W(3, 2).setY(0.25)]), make: copperOre, into: 'fur', every: 1.0 },
+  { pts: belt([[1, 3], [2, 3], [3, 3]]).concat([W(3, 2).setY(0.25)]), make: coalLump, into: 'fur', every: 1.6 },
+  { pts: [W(3, 2).setY(0.25)].concat(belt([[4, 2], [5, 2]])).concat([W(6, 2).setY(0.25)]), make: brassIngot, into: 'crA', every: 1.2 },
+  { pts: belt([[1, 5], [2, 5], [3, 5], [4, 5], [5, 5], [5, 4]]).concat([W(6, 4).setY(0.25)]), make: zincOre, into: 'crB', every: 1.3 },
+  { pts: [W(6, 2).setY(0.25)].concat(belt([[7, 2]])).concat([W(8, 2).setY(0.25)]), make: () => { const g = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.045, 8, 12), M.brass); g.rotation.x = Math.PI / 2; g.castShadow = true; return g; }, into: 'mb', every: 2.4 },
+];
+belt([[6, 3]]); // crate B feeds crate A from below
+// items riding the belts
+const items = [];
+const SPEED = 1.3;
+function pathLen(p) { let L = 0; for (let i = 1; i < p.length; i++) L += p[i].distanceTo(p[i - 1]); return L; }
+paths.forEach(p => { p.len = pathLen(p.pts); p.t = 0; for (let s = 0; s < p.len; s += SPEED * p.every) spawn(p, s); });
+function spawn(p, s = 0) { const o = p.make(); scene.add(o); items.push({ o, p, s }); }
+function at(p, s) { let d = s; for (let i = 1; i < p.pts.length; i++) { const L = p.pts[i].distanceTo(p.pts[i - 1]); if (d <= L) return p.pts[i - 1].clone().lerp(p.pts[i], d / L); d -= L; } return p.pts[p.pts.length - 1].clone(); }
+
+// smoke puffs from the chimney
+const smoke = []; const smokeMat = new THREE.MeshStandardMaterial({ color: '#d8cfc4', transparent: true, opacity: 0.5, roughness: 1 });
+for (let i = 0; i < 8; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), smokeMat.clone()); scene.add(s); smoke.push({ s, t: i / 8 }); }
+
+const bump = { crA: 0, crB: 0, mb: 0 };
+const clock = new THREE.Clock(); let T = 0;
+function tick(dt) {
+  T += dt;
+  for (const p of paths) { p.t += dt; if (p.t >= p.every) { p.t -= p.every; spawn(p); } }
+  for (let i = items.length - 1; i >= 0; i--) {
+    const it = items[i]; it.s += SPEED * dt;
+    if (it.s >= it.p.len) { scene.remove(it.o); items.splice(i, 1); if (bump[it.p.into] !== undefined) bump[it.p.into] = 0.25; continue; }
+    it.o.position.copy(at(it.p, it.s)); it.o.rotation.y += dt * 0.6;
+  }
+  for (const r of beltRibs) r.r.position.x = ((r.x0 + 0.5 + T * SPEED) % 1) - 0.5;
+  fur.light.intensity = 2.6 + Math.sin(T * 13) * 0.4 + Math.sin(T * 7.3) * 0.3;
+  for (const s of smoke) { s.t = (s.t + dt * 0.35) % 1; s.s.position.copy(fur.chimney).add(new THREE.Vector3(Math.sin(s.t * 6) * 0.1 + s.t * 0.4, s.t * 1.8, 0)); s.s.scale.setScalar(0.6 + s.t * 2); s.s.material.opacity = 0.45 * (1 - s.t); }
+  for (const [k, c] of [['crA', crA], ['crB', crB]]) { bump[k] = Math.max(0, bump[k] - dt); const q = Math.sin(bump[k] / 0.25 * Math.PI) * 0.08; c.body.scale.set(1 + q, 1 - q, 1 + q); }
+  mb.drum.rotation.x += dt * 0.8; mb.crank.rotation.x += dt * 0.8;
+}
+function frame() { const dt = Math.min(clock.getDelta(), 0.05); tick(dt); controls.update(); renderer.render(scene, camera); requestAnimationFrame(frame); }
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+window.look = { tick, render: () => renderer.render(scene, camera) };
+frame();
+</script>
+</body></html>
